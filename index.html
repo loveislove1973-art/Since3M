@@ -5,7 +5,7 @@ body{font-family:system-ui,Tahoma;margin:0;background:#f4f8f7;color:#173b35}head
 <nav id="nav"></nav><main id="app"></main>
 <script>
 // إعداد الخادم: ضع رابط Apps Script بعد النشر على حساب alawal
-const API_URL="";
+const API_URL="https://script.google.com/macros/s/AKfycbzsKOsjUHeUnUefmgzx9shZVkiwCmizoCSTtbPsn2jSZxOGz8Cev2227LpGeMlkFIw2/exec";
 const demo={classes:["ثالث متوسط / 1","ثالث متوسط / 2","ثالث متوسط / 3","ثالث متوسط / 4","ثالث متوسط / 5"],
 lessons:["الذرة والعناصر","الجدول الدوري","الروابط الكيميائية","التفاعلات الكيميائية","الأحماض والقواعد"],
 students:[],assignments:[{title:"واجب الجدول الدوري",due:"الخميس",done:0}],tests:[{title:"تقويم الوحدة الأولى",q:10}]};
@@ -14,7 +14,7 @@ const tabs=[["home","🏠 لوحة زينب"],["prep","📖 التحضير"],["t
 function render(){nav.innerHTML=tabs.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("");
 let h="";
 if(tab=="home")h=`<div class="grid"><div class="card"><div class="big">${demo.classes.length}</div>فصول</div><div class="card"><div class="big">${demo.lessons.length}</div>دروس تحضير</div><div class="card"><div class="big">${demo.assignments.length}</div>واجبات</div><div class="card"><div class="big">${demo.tests.length}</div>تقويمات</div></div><div class="card">أهلًا أستاذة زينب 🌿 كل شغلك مع البنات في مكان واحد.</div>`;
-if(tab=="prep")h=`<div class="card"><h2>تحضير الدروس</h2>${demo.lessons.map((l,i)=>`<p>${i+1}. ${l} <button onclick="print()">طباعة</button></p>`).join("")}<p>يبقى تحضير Since3M الحالي ويُربط هنا عند النشر.</p></div>`;
+if(tab=="prep")h=`<div class="card"><h2>تحضير الدروس</h2>${demo.lessons.map((l,i)=>`<p>${i+1}. ${l} <button onclick="print()">طباعة</button></p>`).join("")}<p>يبقى تحضير Since3M الحالي ويُربط هنا عند النشر.</p></div><p><a href="prep.html">فتح التحضير التفاعلي</a></p>`;
 if(tab=="tests")h=`<div class="card"><h2>اختبارات وتقويمات</h2><p>توليد اختبار من بنك الأسئلة، تصحيح فوري، مفاتيح الإجابة في الخادم فقط.</p><label>عدد الأسئلة <input type="number" value="10" min="1" max="50"></label> <button>توليد اختبار</button></div>`;
 if(tab=="assign")h=`<div class="card"><h2>الواجبات</h2>${demo.assignments.map(a=>`<p>${a.title} — التسليم ${a.due}</p>`).join("")}<button>إضافة واجب</button></div>`;
 if(tab=="grades")h=`<div class="card"><h2>رصد الدرجات</h2><select>${demo.classes.map(c=>`<option>${c}</option>`).join("")}</select><table><tr><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr><tr><td colspan="7">تُحمّل الأسماء من الشيت الخاص بعد تسجيل دخول الأستاذة زينب — لا أسماء في الموقع العام.</td></tr></table></div>`;
