@@ -1,24 +1,643 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>منصة الأستاذة زينب للعلوم</title><style>
-body{font-family:system-ui,Tahoma;margin:0;background:#f4f8f7;color:#173b35}header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:28px}nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;position:sticky;top:0}button{border:0;border-radius:10px;padding:10px 14px;background:#ccfbf1;cursor:pointer}button.on{background:#0f766e;color:#fff}main{max-width:1100px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 10px #0001}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;padding:9px;text-align:right}input,select{padding:9px;border:1px solid #cbd5e1;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.big{font-size:30px;font-weight:800;color:#0f766e}@media print{nav,button{display:none}}
-</style></head><body><header><h1>🔬 منصة الأستاذة زينب للعلوم</h1><p>تحضير • اختبارات • واجبات • رصد درجات — الفصل الدراسي الثاني</p></header>
-<nav id="nav"></nav><main id="app"></main>
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الأستاذة زينب الأحمدي للعلوم</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Tahoma,Arial;margin:0;background:#f2f7f6;color:#173b35}
+header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:22px 18px}
+header h1{margin:0 0 4px;font-size:26px}header p{margin:0;opacity:.92}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 1px 6px #0001}
+button{border:0;border-radius:10px;padding:10px 14px;background:#ccfbf1;color:#134e4a;cursor:pointer;font-size:15px;font-family:inherit}
+button:hover{background:#99f6e4}button.on{background:#0f766e;color:#fff}button.primary{background:#0f766e;color:#fff}
+button.danger{background:#fee2e2;color:#991b1b}button.ghost{background:#eef2f2}button.small{padding:6px 10px;font-size:13px}
+main{max-width:1120px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 10px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.big{font-size:32px;font-weight:800;color:#0f766e}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:right;vertical-align:top}
+input,select,textarea{padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:15px;background:#fff}
+input[type=number]{width:82px}label{display:inline-flex;flex-direction:column;gap:4px;margin:4px 6px 4px 0;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.muted{color:#64748b;font-size:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.b-pos{background:#dcfce7;color:#166534}.b-neg{background:#fef9c3;color:#854d0e}.b-vio{background:#fee2e2;color:#991b1b}
+.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin:12px 0}
+#toast{position:fixed;bottom:18px;right:18px;left:18px;max-width:480px;margin:auto;background:#134e4a;color:#fff;padding:13px 16px;border-radius:12px;display:none;z-index:50;text-align:center;box-shadow:0 6px 24px #0003}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#modal .box{background:#fff;border-radius:16px;padding:20px;max-width:460px;width:100%}
+.login{max-width:440px;margin:36px auto}.login input{width:100%;margin:6px 0 12px}
+footer{text-align:center;padding:22px;color:#64748b}
+@media print{nav,header,footer,button,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style></head><body>
+<header><h1>🔬 منصة الأستاذة زينب الأحمدي للعلوم</h1><p>البنات • السلوك والمخالفات • الدرجات • الواجبات • التحضير — الفصل الدراسي الثاني</p></header>
+<nav id="nav"></nav><main id="app"><div class="card">جارٍ فتح المنصة…</div></main>
+<footer>فاتن للحلول البرمجية · إدارة: المهندسة فاتن السعيد البيلي</footer>
+<div id="toast"></div>
+<div id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-// إعداد الخادم: ضع رابط Apps Script بعد النشر على حساب alawal
-const API_URL="https://script.google.com/macros/s/AKfycbzsKOsjUHeUnUefmgzx9shZVkiwCmizoCSTtbPsn2jSZxOGz8Cev2227LpGeMlkFIw2/exec";
-const demo={classes:["ثالث متوسط / 1","ثالث متوسط / 2","ثالث متوسط / 3","ثالث متوسط / 4","ثالث متوسط / 5"],
-lessons:["الذرة والعناصر","الجدول الدوري","الروابط الكيميائية","التفاعلات الكيميائية","الأحماض والقواعد"],
-students:[],assignments:[{title:"واجب الجدول الدوري",due:"الخميس",done:0}],tests:[{title:"تقويم الوحدة الأولى",q:10}]};
-let tab="home";
-const tabs=[["home","🏠 لوحة زينب"],["prep","📖 التحضير"],["tests","📝 الاختبارات"],["assign","✍️ الواجبات"],["grades","📊 رصد الدرجات"],["reports","🖨️ التقارير"],["noor","⬆️ استيراد نور"]];
-function render(){nav.innerHTML=tabs.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("");
-let h="";
-if(tab=="home")h=`<div class="grid"><div class="card"><div class="big">${demo.classes.length}</div>فصول</div><div class="card"><div class="big">${demo.lessons.length}</div>دروس تحضير</div><div class="card"><div class="big">${demo.assignments.length}</div>واجبات</div><div class="card"><div class="big">${demo.tests.length}</div>تقويمات</div></div><div class="card">أهلًا أستاذة زينب 🌿 كل شغلك مع البنات في مكان واحد.</div>`;
-if(tab=="prep")h=`<div class="card"><h2>تحضير الدروس</h2>${demo.lessons.map((l,i)=>`<p>${i+1}. ${l} <button onclick="print()">طباعة</button></p>`).join("")}<p>يبقى تحضير Since3M الحالي ويُربط هنا عند النشر.</p></div><p><a href="prep.html">فتح التحضير التفاعلي</a></p>`;
-if(tab=="tests")h=`<div class="card"><h2>اختبارات وتقويمات</h2><p>توليد اختبار من بنك الأسئلة، تصحيح فوري، مفاتيح الإجابة في الخادم فقط.</p><label>عدد الأسئلة <input type="number" value="10" min="1" max="50"></label> <button>توليد اختبار</button></div>`;
-if(tab=="assign")h=`<div class="card"><h2>الواجبات</h2>${demo.assignments.map(a=>`<p>${a.title} — التسليم ${a.due}</p>`).join("")}<button>إضافة واجب</button></div>`;
-if(tab=="grades")h=`<div class="card"><h2>رصد الدرجات</h2><select>${demo.classes.map(c=>`<option>${c}</option>`).join("")}</select><table><tr><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr><tr><td colspan="7">تُحمّل الأسماء من الشيت الخاص بعد تسجيل دخول الأستاذة زينب — لا أسماء في الموقع العام.</td></tr></table></div>`;
-if(tab=="reports")h=`<div class="card"><h2>التقارير</h2><button onclick="print()">كشف درجات للطباعة</button> <button>تصدير Excel</button><p>تقرير طالبة وفصل وتنبيه المتعثرات.</p></div>`;
-if(tab=="noor")h=`<div class="card"><h2>استيراد درجات نور</h2><p>صدّري Excel من نور وارفعيه هنا؛ المنصة تطابق الأسماء وتبلغك بغير المتطابق. لا تُحفظ كلمة سر نور أبدًا.</p><input type="file" accept=".xlsx,.csv" onchange="alert('سيُرسل للخادم الخاص عند النشر')"></div>`;
-app.innerHTML=h}render();
-</script><footer style="text-align:center;padding:20px">فاتن للحلول البرمجية · إدارة: المهندسة فاتن السعيد البيلي</footer></body></html>
+"use strict";
+/* منصة الأستاذة زينب الأحمدي للعلوم — واجهة كاملة
+   البيانات على الخادم الخاص (Google Sheet على حساب alawal) ولا أسماء بنات في هذا الملف.
+   إن لم يكن الخادم محدثًا بعد، يعمل «الوضع المحلي المؤقت» على جهاز المعلمة فقط حتى النشر. */
+const API_URL = "https://script.google.com/macros/s/AKfycbzsKOsjUHeUnUefmgzx9shZVkiwCmizoCSTtbPsn2jSZxOGz8Cev2227LpGeMlkFIw2/exec";
+const DEFAULT_CLASSES = ["ثالث متوسط / 1","ثالث متوسط / 2","ثالث متوسط / 3","ثالث متوسط / 4","ثالث متوسط / 5"];
+const BEHAVIOR_CATS = {
+  "إيجابي":["مشاركة مميزة","واجب متقن","مساعدة زميلة","انضباط","تفوق في اختبار","أخرى"],
+  "سلبي":["تأخر عن الحصة","نسيان الواجب","عدم إحضار الأدوات","تشويش بسيط","أخرى"],
+  "مخالفة":["غياب دون عذر","استخدام الجوال","إساءة لزميلة","عدم الالتزام بالزي","تخريب ممتلكات","أخرى"]
+};
+let mode = "loading"; // server | local
+let token = sessionStorage.getItem("zainab_token") || "";
+let tab = "home";
+let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],classes:DEFAULT_CLASSES.slice()};
+let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3600); }
+function modal(html){ $("modalBox").innerHTML=html; $("modal").style.display="flex"; }
+function closeModal(){ $("modal").style.display="none"; }
+function confirmBox(title, body, okLabel, onOk){
+  modal(`<h3 style="margin-top:0">${esc(title)}</h3><p>${esc(body)}</p>
+  <div class="row"><button class="danger" id="cfOk">${esc(okLabel)}</button><button class="ghost" onclick="closeModal()">إلغاء</button></div>`);
+  $("cfOk").onclick = () => { closeModal(); onOk(); };
+}
+async function sha256(text){
+  if (crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  let h=0; for (const c of text) h=(h*31 + c.charCodeAt(0))>>>0; return "f"+h;
+}
+
+/* ---------- قراءة ملفات Excel وCSV ---------- */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,"");
+  const first = text.split(/\r?\n/)[0] || "";
+  const delim = ["\t",";",","].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[]; let row=[], cell="", quoted=false;
+  for (let i=0;i<text.length;i++){ const c=text[i];
+    if (quoted){ if (c==='"'){ if (text[i+1]==='"'){cell+='"';i++;} else quoted=false; } else cell+=c; }
+    else if (c==='"') quoted=true;
+    else if (c===delim){ row.push(cell.trim()); cell=""; }
+    else if (c==="\n"||c==="\r"){ if (c==="\r"&&text[i+1]==="\n") i++; row.push(cell.trim()); cell=""; if(row.some(x=>x!=="")) rows.push(row); row=[]; }
+    else cell+=c;
+  }
+  row.push(cell.trim()); if (row.some(x=>x!=="")) rows.push(row);
+  return rows;
+}
+async function unzipEntries(buf){
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd=-1; for (let i=buf.byteLength-22;i>=0;i--){ if (v.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if (eocd<0) throw new Error("ملف Excel غير صالح");
+  const count=v.getUint16(eocd+10,true); let off=v.getUint32(eocd+16,true); const entries={};
+  const dec=new TextDecoder();
+  for (let n=0;n<count;n++){
+    if (v.getUint32(off,true)!==0x02014b50) break;
+    const method=v.getUint16(off+10,true), compSize=v.getUint32(off+20,true);
+    const nameLen=v.getUint16(off+28,true), extraLen=v.getUint16(off+30,true), commentLen=v.getUint16(off+32,true);
+    const localOff=v.getUint32(off+42,true);
+    const name=dec.decode(u8.slice(off+46,off+46+nameLen));
+    entries[name]={method,compSize,localOff};
+    off += 46+nameLen+extraLen+commentLen;
+  }
+  async function read(name){
+    const e=entries[name]; if(!e) return null;
+    const nameLen=v.getUint16(e.localOff+26,true), extraLen=v.getUint16(e.localOff+28,true);
+    const start=e.localOff+30+nameLen+extraLen;
+    const comp=u8.slice(start,start+e.compSize);
+    if (e.method===0) return dec.decode(comp);
+    const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  }
+  return {names:Object.keys(entries), read};
+}
+function xmlText(s){ return s.replace(/<[^>]+>/g,"")
+  .replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCodePoint(parseInt(h,16)))
+  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n))
+  .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&"); }
+async function parseXLSX(buf){
+  const zip=await unzipEntries(buf);
+  let shared=[];
+  const ss=await zip.read("xl/sharedStrings.xml");
+  if (ss) shared=[...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>xmlText(m[1]));
+  let sheetName=zip.names.find(n=>/^xl\/worksheets\/sheet1\.xml$/.test(n)) || zip.names.find(n=>/^xl\/worksheets\/.+\.xml$/.test(n));
+  if (!sheetName) throw new Error("لم أجد ورقة بيانات في الملف");
+  const xml=await zip.read(sheetName);
+  const rows=[];
+  for (const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){
+    const cells=[];
+    for (const cm of rm[1].matchAll(/<c\s+([^>]*)>([\s\S]*?)<\/c>|<c\s+([^>]*)\/>/g)){
+      const attrs=cm[1]||cm[3]||"", inner=cm[2]||"";
+      const ref=(attrs.match(/r="([A-Z]+)\d+"/)||[])[1]||"A";
+      let col=0; for (const ch of ref) col=col*26+(ch.charCodeAt(0)-64); col--;
+      const type=(attrs.match(/t="(\w+)"/)||[])[1]||"";
+      let val="";
+      const vm=inner.match(/<v>([\s\S]*?)<\/v>/), im=inner.match(/<is>([\s\S]*?)<\/is>/);
+      if (type==="s"&&vm) val=shared[+vm[1]]??"";
+      else if (im) val=xmlText(im[1]);
+      else if (vm) val=xmlText(vm[1]);
+      cells[col]=String(val).trim();
+    }
+    const row=Array.from({length:cells.length},(_,i)=>cells[i]??"");
+    if (row.some(x=>x!=="")) rows.push(row);
+  }
+  return rows;
+}
+async function readTableFile(file){
+  const name=file.name.toLowerCase();
+  if (name.endsWith(".xlsx")) return parseXLSX(await file.arrayBuffer());
+  if (name.endsWith(".xls")) throw new Error("صيغة .xls القديمة غير مدعومة: احفظي الملف بصيغة .xlsx أو CSV ثم ارفعيه");
+  return parseCSV(await file.text());
+}
+const HEADER_MAP = {name:["الاسم","اسم الطالبة","الطالبة","name","student"], class:["الفصل","الصف","الشعبة","class"],
+  tests:["اختبارات","الاختبارات","tests"], assignments:["واجبات","الواجبات","assignments"],
+  participation:["مشاركة","المشاركة","participation"], tasks:["مهام","المهام","tasks"], notes:["ملاحظات","notes"]};
+function tableToObjects(rows){
+  if (!rows.length) return {objects:[], hasHeader:false};
+  const head=rows[0].map(h=>String(h).trim());
+  const idx={}; let matched=0;
+  for (const [key,aliases] of Object.entries(HEADER_MAP)){
+    const i=head.findIndex(h=>aliases.includes(h)); if (i>=0){ idx[key]=i; matched++; }
+  }
+  if (!matched) return {objects:rows.map(r=>({name:r[0]||"",class:r[1]||"",notes:r[2]||""})), hasHeader:false};
+  return {hasHeader:true, objects:rows.slice(1).map(r=>{ const o={}; for (const k in idx) o[k]=r[idx[k]]??""; return o; })};
+}
+function downloadCSV(filename, rows){
+  const csv="\uFEFF"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+
+/* ---------- طبقة البيانات: خادم خاص أو وضع محلي مؤقت ---------- */
+async function api(action, data={}){
+  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action,token,...data}),signal:ctrl.signal});
+    const out=await res.json();
+    if (!out.ok && out.auth===false){ token=""; sessionStorage.removeItem("zainab_token"); showLogin("انتهت الجلسة، سجّلي الدخول من جديد"); }
+    return out;
+  } finally { clearTimeout(timer); }
+}
+const LOCAL_KEY="zainab_platform_local_v1";
+function localLoad(){
+  try{ return JSON.parse(localStorage.getItem(LOCAL_KEY)) || null; }catch(e){ return null; }
+}
+function localSave(db){ localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); }
+function localDb(){
+  let db=localLoad();
+  if (!db){ db={passHash:"",students:[],grades:[],assignments:[],tests:[],behavior:[],classes:DEFAULT_CLASSES.slice()}; localSave(db); }
+  return db;
+}
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+async function localAction(action,data={}){
+  const db=localDb();
+  const save=()=>localSave(db);
+  switch(action){
+    case "status": return {ok:true,setupNeeded:!db.passHash,setupCodeRequired:false,local:true};
+    case "setupPassword": if(db.passHash) return {ok:false,error:"كلمة السر موجودة أصلًا"};
+      if(!data.password||data.password.length<6) return {ok:false,error:"كلمة السر 6 أحرف على الأقل"};
+      db.passHash=await sha256(data.password); save(); return {ok:true,token:"local"};
+    case "login": if(!db.passHash) return {ok:false,setupNeeded:true};
+      return (await sha256(data.password||""))===db.passHash ? {ok:true,token:"local"} : {ok:false,error:"كلمة السر غير صحيحة"};
+    case "changePassword": if((await sha256(data.current||""))!==db.passHash) return {ok:false,error:"كلمة السر الحالية غير صحيحة"};
+      if(!data.password||data.password.length<6) return {ok:false,error:"كلمة السر الجديدة 6 أحرف على الأقل"};
+      db.passHash=await sha256(data.password); save(); return {ok:true,token:"local"};
+    case "logout": return {ok:true};
+    case "bootstrap": return {ok:true,students:db.students.filter(s=>s.active!==false),grades:db.grades,assignments:db.assignments,tests:db.tests,behavior:db.behavior,classes:db.classes};
+    case "saveStudent": { const name=(data.name||"").trim(), cls=(data.class||"").trim();
+      if(!name||!cls) return {ok:false,error:"الاسم والفصل مطلوبان"};
+      if(db.students.some(s=>s.active!==false&&s.name.trim()===name&&s.class===cls&&s.id!==data.id)) return {ok:false,error:"هذه الطالبة موجودة أصلًا في نفس الفصل"};
+      let st=db.students.find(s=>s.id===data.id);
+      if(st){ Object.assign(st,{name,class:cls,notes:data.notes||""}); } else { st={id:uid(),name,class:cls,notes:data.notes||"",active:true}; db.students.push(st); }
+      save(); return {ok:true,student:st}; }
+    case "deleteStudent": { const st=db.students.find(s=>s.id===data.id); if(st) st.active=false; save(); return {ok:!!st}; }
+    case "importStudents": { let added=0,skipped=0; const list=[];
+      for(const r of data.students||[]){ const name=(r.name||"").trim(), cls=(r.class||data.class||"").trim();
+        if(!name||!cls||db.students.some(s=>s.active!==false&&s.name.trim()===name&&s.class===cls)){skipped++;continue;}
+        const st={id:uid(),name,class:cls,notes:r.notes||"",active:true}; db.students.push(st); list.push(st); added++; }
+      save(); return {ok:true,added,skipped,students:list}; }
+    case "saveGrades": for(const g of data.grades||[]){
+        const rec={studentId:g.studentId,class:g.class,term:g.term||"الفصل الثاني",tests:+g.tests||0,assignments:+g.assignments||0,
+          participation:+g.participation||0,tasks:+g.tasks||0};
+        rec.total=rec.tests+rec.assignments+rec.participation+rec.tasks;
+        const i=db.grades.findIndex(x=>x.studentId===rec.studentId&&x.term===rec.term);
+        if(i>=0) db.grades[i]=rec; else db.grades.push(rec); }
+      save(); return {ok:true,saved:(data.grades||[]).length,grades:db.grades};
+    case "saveAssignment": { if(!(data.title||"").trim()) return {ok:false,error:"عنوان الواجب مطلوب"};
+      let a=db.assignments.find(x=>x.id===data.id);
+      if(a) Object.assign(a,data); else { a={id:uid(),...data}; db.assignments.push(a); } save(); return {ok:true,assignment:a}; }
+    case "deleteAssignment": db.assignments=db.assignments.filter(x=>x.id!==data.id); save(); return {ok:true};
+    case "saveTest": { if(!(data.title||"").trim()) return {ok:false,error:"عنوان الاختبار مطلوب"};
+      let t=db.tests.find(x=>x.id===data.id);
+      if(t) Object.assign(t,data); else { t={id:uid(),...data}; db.tests.push(t); } save(); return {ok:true,test:t}; }
+    case "deleteTest": db.tests=db.tests.filter(x=>x.id!==data.id); save(); return {ok:true};
+    case "recordBehavior": { const st=db.students.find(s=>s.id===data.studentId);
+      if(!st) return {ok:false,error:"اختاري الطالبة أولًا"};
+      const rec={id:uid(),studentId:st.id,studentName:st.name,class:st.class,type:data.type,category:data.category||"",
+        points:+data.points||0,note:data.note||"",date:data.date||today()};
+      db.behavior.push(rec); save(); return {ok:true,record:rec}; }
+    case "deleteBehavior": db.behavior=db.behavior.filter(x=>x.id!==data.id); save(); return {ok:true};
+    case "saveClasses": db.classes=data.classes; save(); return {ok:true,classes:db.classes};
+    case "importNoor": { const unmatched=[],grades=[];
+      for(const r of data.rows||[]){ const st=db.students.find(s=>s.active!==false&&s.name.trim()===(r.name||"").trim());
+        if(!st){unmatched.push(r.name||"");continue;}
+        grades.push({studentId:st.id,class:st.class,term:data.term,tests:r.tests,assignments:r.assignments,participation:r.participation,tasks:r.tasks}); }
+      const res=await localAction("saveGrades",{grades});
+      return {ok:true,imported:grades.length,unmatched,grades:res.grades}; }
+  }
+  return {ok:false,error:"إجراء غير معروف"};
+}
+async function act(action,data={}){
+  const out = mode==="local" ? await localAction(action,data) : await api(action,data);
+  if (!out.ok && out.error) toast(out.error);
+  return out;
+}
+async function refresh(){
+  const out=await act("bootstrap");
+  if (out.ok){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; }
+  render();
+}
+
+/* ---------- الدخول وإنشاء كلمة السر ---------- */
+function showLogin(msg="",setupNeeded=false,setupCodeRequired=false){
+  $("nav").innerHTML="";
+  $("app").innerHTML=`<div class="card login">
+    <h2>${setupNeeded?"🔐 إنشاء كلمة سر المنصة":"🔐 دخول الأستاذة زينب"}</h2>
+    ${msg?`<p class="banner">${esc(msg)}</p>`:""}
+    ${setupNeeded?`<p>أهلًا أستاذة زينب الأحمدي 🌿 دي أول مرة: اختاري كلمة سر خاصة بيك (6 أحرف على الأقل) واكتبيها مرتين. بعدها الدخول هيكون بيها، وتقدري تغيّريها من الإعدادات.</p>`:"<p>اكتبي كلمة السر للدخول إلى بناتك وسجلاتك.</p>"}
+    ${setupCodeRequired?`<label>رمز الإعداد<input id="setupCode" autocomplete="off"></label>`:""}
+    <label>كلمة السر<input id="pw" type="password" autocomplete="${setupNeeded?"new-password":"current-password"}"></label>
+    ${setupNeeded?`<label>تأكيد كلمة السر<input id="pw2" type="password" autocomplete="new-password"></label>`:""}
+    <button class="primary" style="width:100%" onclick="${setupNeeded?"doSetup()":"doLogin()"}">${setupNeeded?"إنشاء كلمة السر والدخول":"دخول"}</button>
+    ${mode==="server"?`<p class="muted" style="text-align:center"><button class="ghost small" onclick="useLocal()">استخدام محلي مؤقت على هذا الجهاز</button></p>`:""}
+    ${mode==="local"?`<p class="banner">وضع محلي مؤقت: البيانات محفوظة على هذا الجهاز فقط حتى تحديث الخادم، وبعدها تقدري ترفعيها من الإعدادات.</p>`:""}
+  </div>`;
+  $("pw").addEventListener("keydown",e=>{ if(e.key==="Enter") setupNeeded?doSetup():doLogin(); });
+}
+async function doSetup(){
+  const pw=$("pw").value, pw2=$("pw2").value;
+  if (pw.length<6) return toast("كلمة السر 6 أحرف على الأقل");
+  if (pw!==pw2) return toast("كلمتا السر غير متطابقتين");
+  const out=await act("setupPassword",{password:pw,setupCode:$("setupCode")?.value||""});
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); toast("أهلًا أستاذة زينب 🌿"); await refresh(); }
+}
+async function doLogin(){
+  const out=await act("login",{password:$("pw").value});
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); await refresh(); }
+  else if (out.setupNeeded) showLogin("",true,false);
+}
+async function doLogout(){ await act("logout"); token=""; sessionStorage.removeItem("zainab_token"); boot(); }
+async function useLocal(){ mode="local"; const st=await localAction("status"); showLogin("",st.setupNeeded,false); }
+async function boot(){
+  $("app").innerHTML=`<div class="card">جارٍ الاتصال بالخادم الخاص…</div>`;
+  try{
+    const st=await api("status");
+    if (!st.ok || st.app!=="zainab-science" || !st.version) throw new Error("old");
+    mode="server";
+    if (st.setupNeeded) return showLogin("",true,st.setupCodeRequired);
+    if (token){ const out=await api("bootstrap"); if(out.ok){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; return render(); } }
+    showLogin();
+  }catch(e){
+    mode="local";
+    const st=await localAction("status");
+    showLogin("الخادم الخاص لسه بيُحدَّث، فالمنصة شغالة دلوقتي بوضع محلي مؤقت على هذا الجهاز — كل الأزرار شغالة وبياناتك هتترفع للخادم بعد تحديثه.",st.setupNeeded,false);
+  }
+}
+
+
+/* ---------- الواجهة ---------- */
+const TABS=[["home","🏠 لوحة زينب"],["girls","👧 البنات"],["behavior","⭐ السلوك والمخالفات"],["grades","📊 رصد الدرجات"],
+["assign","✍️ الواجبات"],["tests","📝 الاختبارات"],["prep","📖 التحضير"],["reports","🖨️ التقارير"],["noor","⬆️ استيراد نور"],["settings","⚙️ الإعدادات"]];
+function classOptions(selected,allLabel){
+  return (allLabel?`<option value="">${allLabel}</option>`:"")+S.classes.map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
+}
+function studentsOf(cls){ return S.students.filter(s=>!cls||s.class===cls).sort((a,b)=>a.name.localeCompare(b.name,"ar")); }
+function gradeOf(id){ return S.grades.find(g=>String(g.studentId)===String(id))||{}; }
+function gradeTotal(g){ return (+g.tests||0)+(+g.assignments||0)+(+g.participation||0)+(+g.tasks||0); }
+function gradeLabel(t){ return t>=90?"ممتاز":t>=80?"جيد جدًا":t>=70?"جيد":t>=60?"مقبول":"يحتاج متابعة"; }
+function behBadge(t){ return `<span class="badge ${t==="إيجابي"?"b-pos":t==="مخالفة"?"b-vio":"b-neg"}">${esc(t)}</span>`; }
+function render(){
+  $("nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")
+    +`<button class="ghost" onclick="doLogout()">خروج</button>`;
+  const views={home:vHome,girls:vGirls,behavior:vBehavior,grades:vGrades,assign:vAssign,tests:vTests,prep:vPrep,reports:vReports,noor:vNoor,settings:vSettings};
+  $("app").innerHTML=(mode==="local"?`<div class="banner noprint">وضع محلي مؤقت على هذا الجهاز — بعد تحديث الخادم ارفعي البيانات من «الإعدادات».</div>`:"")+(views[tab]||vHome)();
+}
+function vHome(){
+  const pos=S.behavior.filter(b=>b.type==="إيجابي").length, vio=S.behavior.filter(b=>b.type==="مخالفة").length;
+  const recent=[...S.behavior].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+  return `<div class="grid">
+    <div class="card"><div class="big">${S.students.length}</div>طالبة<button class="small" onclick="tab='girls';render()">إدارة البنات</button></div>
+    <div class="card"><div class="big">${S.classes.length}</div>فصول</div>
+    <div class="card"><div class="big">${pos}</div>سلوك إيجابي ⭐</div>
+    <div class="card"><div class="big">${vio}</div>مخالفة مسجلة</div>
+    <div class="card"><div class="big">${S.assignments.length}</div>واجبات</div>
+    <div class="card"><div class="big">${S.tests.length}</div>اختبارات وتقويمات</div></div>
+  <div class="card"><h2>أهلًا أستاذة زينب الأحمدي 🌿</h2>
+    <p>كل شغلك مع البنات في مكان واحد: أضيفي البنات من «البنات» أو استوردي أسماءهن من Excel، وسجّلي السلوك الإيجابي والسلبي والمخالفات من «السلوك والمخالفات»، وارصدي الدرجات واطبعي التقارير.</p>
+    <div class="row"><button class="primary" onclick="tab='girls';render()">👧 إضافة بنات</button>
+    <button onclick="tab='behavior';render()">⭐ تسجيل سلوك أو مخالفة</button>
+    <button onclick="tab='grades';render()">📊 رصد الدرجات</button></div></div>
+  <div class="card"><h3>آخر سجلات السلوك والمخالفات</h3>
+    ${recent.length?`<table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th></tr>
+    ${recent.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td><td>${esc(b.category)}</td></tr>`).join("")}</table>`
+    :`<p class="muted">لسه مفيش سجلات. ابدئي بتسجيل سلوك إيجابي لطالبة تستحق ⭐</p>`}</div>`;
+}
+/* ----- البنات ----- */
+function vGirls(){
+  const list=studentsOf(ui.girlClass).filter(s=>s.name.includes(ui.girlSearch));
+  const editing=S.students.find(s=>s.id===ui.editStudentId);
+  return `<div class="card"><h2>👧 إدارة البنات (${S.students.length} طالبة)</h2>
+  <h3>${editing?"تعديل طالبة":"إضافة طالبة"}</h3>
+  <div class="row">
+    <label>اسم الطالبة<input id="gName" value="${esc(editing?.name||"")}" placeholder="الاسم رباعي"></label>
+    <label>الفصل<select id="gClass">${classOptions(editing?.class||ui.girlClass||S.classes[0])}</select></label>
+    <label>ملاحظات<input id="gNotes" value="${esc(editing?.notes||"")}" placeholder="اختياري"></label>
+    <button class="primary" onclick="saveGirl()">${editing?"حفظ التعديل":"➕ إضافة الطالبة"}</button>
+    ${editing?`<button class="ghost" onclick="ui.editStudentId='';render()">إلغاء التعديل</button>`:""}
+  </div>
+  <h3>استيراد أسماء البنات من Excel</h3>
+  <p class="muted">ملف Excel (.xlsx) أو CSV فيه عمود «الاسم» وعمود «الفصل» — أو الاسم في أول عمود والفصل في ثاني عمود. المكرر في نفس الفصل يُتخطى تلقائيًا.</p>
+  <div class="row">
+    <label>ملف الأسماء<input type="file" id="gFile" accept=".xlsx,.csv,.txt"></label>
+    <label>فصل افتراضي لو الملف بلا فصل<select id="gFileClass">${classOptions(ui.girlClass||S.classes[0])}</select></label>
+    <button onclick="importGirls()">⬆️ استيراد الأسماء</button>
+    <button class="ghost" onclick="downloadGirlsTemplate()">تنزيل قالب Excel/CSV</button>
+  </div><div id="importResult"></div></div>
+  <div class="card"><div class="row">
+    <label>عرض فصل<select onchange="ui.girlClass=this.value;render()">${classOptions(ui.girlClass,"كل الفصول")}</select></label>
+    <label>بحث بالاسم<input value="${esc(ui.girlSearch)}" oninput="ui.girlSearch=this.value;renderGirlsTable()" placeholder="اكتبي جزءًا من الاسم"></label>
+    <button class="ghost" onclick="exportGirls()">تصدير الأسماء CSV</button></div>
+  <div id="girlsTable">${girlsTable(list)}</div></div>`;
+}
+function girlsTable(list){
+  if (!list.length) return `<p class="muted">لا طالبات هنا بعد. أضيفي طالبة من فوق أو استوردي ملف أسماء.</p>`;
+  return `<table><tr><th>#</th><th>الطالبة</th><th>الفصل</th><th>ملاحظات</th><th>إجراءات</th></tr>
+  ${list.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td>${esc(s.notes||"")}</td>
+  <td><button class="small" onclick="ui.editStudentId='${s.id}';render();window.scrollTo(0,0)">تعديل</button>
+  <button class="small" onclick="quickBehavior('${s.id}')">⭐ سلوك</button>
+  <button class="small danger" onclick="deleteGirl('${s.id}')">حذف</button></td></tr>`).join("")}</table>`;
+}
+function renderGirlsTable(){ const el=$("girlsTable"); if(el) el.innerHTML=girlsTable(studentsOf(ui.girlClass).filter(s=>s.name.includes(ui.girlSearch))); }
+async function saveGirl(){
+  const out=await act("saveStudent",{id:ui.editStudentId||undefined,name:$("gName").value,class:$("gClass").value,notes:$("gNotes").value});
+  if (out.ok){ toast(ui.editStudentId?"تم حفظ التعديل ✅":"تمت إضافة الطالبة ✅"); ui.editStudentId=""; await refresh(); }
+}
+function deleteGirl(id){
+  const s=S.students.find(x=>x.id===id);
+  confirmBox("حذف طالبة",`حذف ${s?.name||""} من القائمة؟ سجلات سلوكها ودرجاتها القديمة تفضل محفوظة في التقارير.`,"حذف",async()=>{
+    const out=await act("deleteStudent",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } });
+}
+async function importGirls(){
+  const file=$("gFile").files[0]; if(!file) return toast("اختاري ملف الأسماء أولًا");
+  try{
+    const rows=await readTableFile(file);
+    const {objects}=tableToObjects(rows);
+    const students=objects.map(o=>({name:(o.name||"").trim(),class:(o.class||"").trim()||$("gFileClass").value,notes:o.notes||""})).filter(o=>o.name);
+    if(!students.length) return toast("لم أجد أسماء في الملف");
+    const preview=students.slice(0,8).map(s=>`${s.name} — ${s.class}`).join("\n");
+    confirmBox("تأكيد الاستيراد",`وجدت ${students.length} اسمًا. أول أسماء:\n${preview}\n\nالمكرر في نفس الفصل هيتخطى.`,"استيراد",async()=>{
+      const out=await act("importStudents",{students,class:$("gFileClass").value});
+      if(out.ok){ toast(`تمت إضافة ${out.added} طالبة، وتخطي ${out.skipped} مكررة ✅`); await refresh(); } });
+  }catch(e){ toast(e.message||"تعذر قراءة الملف"); }
+}
+function downloadGirlsTemplate(){ downloadCSV("قالب-أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],["مثال: اسم الطالبة",S.classes[0],""]]); }
+function exportGirls(){ downloadCSV("أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],...studentsOf(ui.girlClass).map(s=>[s.name,s.class,s.notes||""])]); toast("تم تصدير الأسماء"); }
+function quickBehavior(id){ ui.behStudentId=id; const s=S.students.find(x=>x.id===id); ui.behClass=s?.class||""; tab="behavior"; render(); window.scrollTo(0,0); }
+
+/* ----- السلوك والمخالفات ----- */
+function vBehavior(){
+  const pool=studentsOf(ui.behClass);
+  const list=[...S.behavior].filter(b=>(!ui.behClass||b.class===ui.behClass)&&(!ui.behType||b.type===ui.behType)
+    &&(!ui.behSearch||String(b.studentName).includes(ui.behSearch)))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+  const counts={}; S.behavior.forEach(b=>{ if(b.type==="مخالفة") counts[b.studentName]=(counts[b.studentName]||0)+1; });
+  const repeat=Object.entries(counts).filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]);
+  return `<div class="card"><h2>⭐ تسجيل سلوك أو مخالفة</h2>
+  ${S.students.length?`<div class="row">
+    <label>الفصل<select onchange="ui.behClass=this.value;ui.behStudentId='';render()">${classOptions(ui.behClass,"كل الفصول")}</select></label>
+    <label>الطالبة<select id="bStudent"><option value="">اختاري الطالبة…</option>
+      ${pool.map(s=>`<option value="${s.id}" ${s.id===ui.behStudentId?"selected":""}>${esc(s.name)} — ${esc(s.class)}</option>`).join("")}</select></label></div>
+  <div class="row" style="margin:8px 0">
+    ${["إيجابي","سلبي","مخالفة"].map(t=>`<button class="${ui.behKind===t?"on":""}" onclick="ui.behKind='${t}';render()">${t==="إيجابي"?"⭐ إيجابي":t==="سلبي"?"⚠️ سلبي":"🚫 مخالفة"}</button>`).join("")}
+  </div>
+  <div class="row">
+    <label>البند<select id="bCat">${BEHAVIOR_CATS[ui.behKind].map(c=>`<option>${c}</option>`).join("")}</select></label>
+    <label>النقاط<input id="bPoints" type="number" value="${ui.behKind==="إيجابي"?2:ui.behKind==="مخالفة"?-3:-1}"></label>
+    <label>التاريخ<input id="bDate" type="date" value="${today()}"></label>
+    <label>ملاحظة<input id="bNote" placeholder="اختياري"></label>
+    <button class="primary" onclick="recordBehavior()">💾 تسجيل</button>
+  </div>`:`<p class="banner">أضيفي البنات أولًا من تبويب «البنات» عشان تسجلي لهن سلوكًا ومخالفات.</p>
+    <button class="primary" onclick="tab='girls';render()">👧 الذهاب لإضافة البنات</button>`}
+  </div>
+  ${repeat.length?`<div class="card"><h3>⚠️ طالبات تكررت مخالفاتهن (3 فأكثر) — يحتجن متابعة</h3>
+    ${repeat.map(([n,c])=>`<p>${esc(n)}: ${c} مخالفات</p>`).join("")}</div>`:""}
+  <div class="card"><h3>سجل السلوك والمخالفات (${list.length})</h3>
+  <div class="row">
+    <label>النوع<select onchange="ui.behType=this.value;render()"><option value="">الكل</option>
+      ${["إيجابي","سلبي","مخالفة"].map(t=>`<option ${ui.behType===t?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label>بحث بطالبة<input value="${esc(ui.behSearch)}" oninput="ui.behSearch=this.value;render()" placeholder="جزء من الاسم"></label>
+    <button class="ghost" onclick="exportBehavior()">تصدير السجل CSV</button>
+    <button class="ghost" onclick="tab='reports';ui.reportKind='behavior';render()">تقرير للطباعة</button></div>
+  ${list.length?`<table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th><th>نقاط</th><th>ملاحظة</th><th></th></tr>
+  ${list.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td>
+  <td>${esc(b.category)}</td><td>${esc(b.points)}</td><td>${esc(b.note||"")}</td>
+  <td><button class="small danger" onclick="deleteBehavior('${b.id}')">حذف</button></td></tr>`).join("")}</table>`
+  :`<p class="muted">لا سجلات مطابقة.</p>`}</div>`;
+}
+async function recordBehavior(){
+  const studentId=$("bStudent")?.value; if(!studentId) return toast("اختاري الطالبة أولًا");
+  const out=await act("recordBehavior",{studentId,type:ui.behKind,category:$("bCat").value,points:$("bPoints").value,date:$("bDate").value,note:$("bNote").value});
+  if(out.ok){ toast(`تم تسجيل ${ui.behKind} ✅`); ui.behStudentId=studentId; await refresh(); }
+}
+function deleteBehavior(id){ confirmBox("حذف سجل","حذف سجل السلوك/المخالفة ده؟","حذف",async()=>{
+  const out=await act("deleteBehavior",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+function exportBehavior(){
+  downloadCSV("سجل-السلوك-والمخالفات.csv",[["التاريخ","الطالبة","الفصل","النوع","البند","النقاط","ملاحظة"],
+    ...S.behavior.map(b=>[b.date,b.studentName,b.class,b.type,b.category,b.points,b.note||""])]);
+  toast("تم تصدير السجل");
+}
+
+
+/* ----- الدرجات ----- */
+function vGrades(){
+  const cls=ui.gradeClass||S.classes[0]; ui.gradeClass=cls;
+  const list=studentsOf(cls);
+  return `<div class="card"><h2>📊 رصد الدرجات</h2>
+  <div class="row"><label>الفصل<select onchange="ui.gradeClass=this.value;render()">${classOptions(cls)}</select></label>
+  <button class="primary" onclick="saveGrades()">💾 حفظ درجات الفصل</button>
+  <button class="ghost" onclick="exportGrades()">تصدير CSV</button>
+  <button class="ghost" onclick="tab='reports';ui.reportKind='grades';ui.reportClass='${esc(cls)}';render()">كشف للطباعة</button></div>
+  ${list.length?`<table><tr><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr>
+  ${list.map(s=>{const g=gradeOf(s.id);const t=gradeTotal(g);return `<tr data-sid="${s.id}"><td>${esc(s.name)}</td>
+    ${["tests","assignments","participation","tasks"].map(f=>`<td><input type="number" min="0" data-f="${f}" value="${esc(g[f]??"")}" oninput="recalcRow(this)"></td>`).join("")}
+    <td class="gtotal"><b>${t||""}</b></td><td class="glabel">${t?gradeLabel(t):""}</td></tr>`;}).join("")}</table>`
+  :`<p class="muted">لا طالبات في هذا الفصل بعد — أضيفيهن من تبويب «البنات».</p>`}</div>`;
+}
+function recalcRow(input){
+  const tr=input.closest("tr"); let t=0;
+  tr.querySelectorAll("input[data-f]").forEach(i=>t+=+i.value||0);
+  tr.querySelector(".gtotal").innerHTML=`<b>${t||""}</b>`; tr.querySelector(".glabel").textContent=t?gradeLabel(t):"";
+}
+async function saveGrades(){
+  const grades=[...document.querySelectorAll("tr[data-sid]")].map(tr=>{
+    const g={studentId:tr.dataset.sid,class:ui.gradeClass,term:"الفصل الثاني"};
+    tr.querySelectorAll("input[data-f]").forEach(i=>g[i.dataset.f]=+i.value||0); return g; });
+  if(!grades.length) return toast("لا طالبات للحفظ");
+  const out=await act("saveGrades",{grades});
+  if(out.ok){ toast(`تم حفظ درجات ${grades.length} طالبة ✅`); await refresh(); }
+}
+function exportGrades(){
+  downloadCSV("درجات-البنات.csv",[["الطالبة","الفصل","اختبارات","واجبات","مشاركة","مهام","المجموع","التقدير"],
+    ...S.students.map(s=>{const g=gradeOf(s.id);const t=gradeTotal(g);
+      return [s.name,s.class,g.tests??"",g.assignments??"",g.participation??"",g.tasks??"",t,t?gradeLabel(t):""];})]);
+  toast("تم تصدير الدرجات");
+}
+/* ----- الواجبات والاختبارات والتحضير ----- */
+function vAssign(){
+  return `<div class="card"><h2>✍️ الواجبات</h2><div class="row">
+    <label>عنوان الواجب<input id="aTitle" placeholder="مثال: واجب الجدول الدوري"></label>
+    <label>الفصل<select id="aClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
+    <label>موعد التسليم<input id="aDue" type="date"></label>
+    <label>ملاحظات<input id="aNotes"></label>
+    <button class="primary" onclick="saveAssignment()">➕ إضافة واجب</button></div>
+  ${S.assignments.length?`<table><tr><th>الواجب</th><th>الفصل</th><th>التسليم</th><th>ملاحظات</th><th></th></tr>
+  ${S.assignments.map(a=>`<tr><td>${esc(a.title)}</td><td>${esc(a.class||"كل الفصول")}</td><td>${esc(a.due||"")}</td><td>${esc(a.notes||"")}</td>
+  <td><button class="small danger" onclick="deleteAssignment('${a.id}')">حذف</button></td></tr>`).join("")}</table>`
+  :`<p class="muted">لا واجبات بعد.</p>`}</div>`;
+}
+async function saveAssignment(){
+  const out=await act("saveAssignment",{title:$("aTitle").value,class:$("aClass").value,due:$("aDue").value,notes:$("aNotes").value});
+  if(out.ok){ toast("تمت إضافة الواجب ✅"); await refresh(); }
+}
+function deleteAssignment(id){ confirmBox("حذف واجب","حذف الواجب ده؟","حذف",async()=>{
+  const out=await act("deleteAssignment",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+function vTests(){
+  return `<div class="card"><h2>📝 الاختبارات والتقويمات</h2><div class="row">
+    <label>عنوان الاختبار<input id="tTitle" placeholder="مثال: تقويم الوحدة الأولى"></label>
+    <label>الفصل<select id="tClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
+    <label>التاريخ<input id="tDate" type="date" value="${today()}"></label>
+    <label>عدد الأسئلة<input id="tQ" type="number" min="1" value="10"></label>
+    <label>ملاحظات<input id="tNotes"></label>
+    <button class="primary" onclick="saveTest()">➕ إضافة اختبار</button></div>
+  ${S.tests.length?`<table><tr><th>الاختبار</th><th>الفصل</th><th>التاريخ</th><th>الأسئلة</th><th>ملاحظات</th><th></th></tr>
+  ${S.tests.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.class||"كل الفصول")}</td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td><td>${esc(t.notes||"")}</td>
+  <td><button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
+  :`<p class="muted">لا اختبارات بعد.</p>`}</div>`;
+}
+async function saveTest(){
+  const out=await act("saveTest",{title:$("tTitle").value,class:$("tClass").value,date:$("tDate").value,questions:$("tQ").value,notes:$("tNotes").value});
+  if(out.ok){ toast("تمت إضافة الاختبار ✅"); await refresh(); }
+}
+function deleteTest(id){ confirmBox("حذف اختبار","حذف الاختبار ده؟","حذف",async()=>{
+  const out=await act("deleteTest",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+function vPrep(){
+  return `<div class="card"><h2>📖 تحضير الدروس</h2>
+  <p>تحضيرك الحالي محفوظ زي ما هو في صفحة التحضير الأصلية.</p>
+  <div class="row"><a href="prep.html"><button class="primary">فتح تحضير Since3M</button></a>
+  <button onclick="window.print()">🖨️ طباعة هذه الصفحة</button></div>
+  <p class="muted">ملحوظة: عجلة الأسماء في التحضير القديم كانت تقرأ ملف أسماء عامًا تم حذفه حمايةً لخصوصية البنات؛ الأسماء الآن في تبويب «البنات» داخل المنصة بعد الدخول بكلمة السر.</p></div>`;
+}
+/* ----- التقارير ----- */
+function vReports(){
+  const kind=ui.reportKind, cls=ui.reportClass;
+  let body="";
+  if (kind==="grades"){
+    const list=studentsOf(cls);
+    body=`<h3>كشف درجات ${esc(cls||"كل الفصول")} — علوم، الفصل الدراسي الثاني</h3>
+    <table><tr><th>#</th><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr>
+    ${list.map((s,i)=>{const g=gradeOf(s.id);const t=gradeTotal(g);return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${esc(g.tests??"")}</td><td>${esc(g.assignments??"")}</td><td>${esc(g.participation??"")}</td><td>${esc(g.tasks??"")}</td><td><b>${t||""}</b></td><td>${t?gradeLabel(t):""}</td></tr>`;}).join("")}</table>`;
+  } else if (kind==="behavior"||kind==="violations"){
+    const list=S.behavior.filter(b=>(!cls||b.class===cls)&&(kind==="behavior"||b.type==="مخالفة"))
+      .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    body=`<h3>${kind==="violations"?"سجل المخالفات":"سجل السلوك والمخالفات"} ${esc(cls||"كل الفصول")}</h3>
+    <table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th><th>نقاط</th><th>ملاحظة</th></tr>
+    ${list.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td><td>${esc(b.category)}</td><td>${esc(b.points)}</td><td>${esc(b.note||"")}</td></tr>`).join("")}</table>
+    ${list.length?"":`<p class="muted">لا سجلات.</p>`}`;
+  } else if (kind==="summary"){
+    body=`<h3>ملخص البنات: درجات وسلوك ${esc(cls||"كل الفصول")}</h3>
+    <table><tr><th>الطالبة</th><th>الفصل</th><th>المجموع</th><th>إيجابي ⭐</th><th>سلبي</th><th>مخالفات</th><th>نقاط السلوك</th></tr>
+    ${studentsOf(cls).map(s=>{const bs=S.behavior.filter(b=>String(b.studentId)===String(s.id));
+      return `<tr><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td>${gradeTotal(gradeOf(s.id))||""}</td>
+      <td>${bs.filter(b=>b.type==="إيجابي").length}</td><td>${bs.filter(b=>b.type==="سلبي").length}</td>
+      <td>${bs.filter(b=>b.type==="مخالفة").length}</td><td>${bs.reduce((a,b)=>a+(+b.points||0),0)}</td></tr>`;}).join("")}</table>`;
+  }
+  return `<div class="card"><h2 class="noprint">🖨️ التقارير</h2>
+  <div class="row noprint">
+    <label>نوع التقرير<select onchange="ui.reportKind=this.value;render()">
+      ${[["grades","كشف درجات"],["behavior","سجل السلوك والمخالفات"],["violations","المخالفات فقط"],["summary","ملخص طالبة: درجات وسلوك"]]
+        .map(([v,l])=>`<option value="${v}" ${kind===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label>الفصل<select onchange="ui.reportClass=this.value;render()">${classOptions(cls,"كل الفصول")}</select></label>
+    <button class="primary" onclick="window.print()">🖨️ طباعة التقرير</button>
+    <button class="ghost" onclick="exportGrades()">تصدير الدرجات CSV</button>
+    <button class="ghost" onclick="exportBehavior()">تصدير السلوك CSV</button></div>
+  <p class="muted">منصة الأستاذة زينب الأحمدي للعلوم — ${esc(today())}</p>${body}</div>`;
+}
+/* ----- استيراد نور ----- */
+function vNoor(){
+  return `<div class="card"><h2>⬆️ استيراد درجات نور</h2>
+  <p>صدّري كشف الدرجات من نور بصيغة Excel (.xlsx) أو CSV وارفعيه هنا. المنصة تطابق الأسماء مع بناتك وتبلغك بمن لم تتطابق. لا تُحفظ كلمة سر نور أبدًا ولا يوجد ربط مباشر بنور.</p>
+  <p class="muted">الأعمدة المتوقعة: الاسم، اختبارات، واجبات، مشاركة، مهام.</p>
+  <div class="row"><label>ملف نور<input type="file" id="nFile" accept=".xlsx,.csv,.txt"></label>
+  <button class="primary" onclick="importNoor()">استيراد ومطابقة</button>
+  <button class="ghost" onclick="downloadCSV('قالب-استيراد-نور.csv',[['الاسم','اختبارات','واجبات','مشاركة','مهام']])">تنزيل القالب</button></div>
+  <div id="noorResult"></div></div>`;
+}
+async function importNoor(){
+  const file=$("nFile").files[0]; if(!file) return toast("اختاري ملف نور أولًا");
+  try{
+    const {objects}=tableToObjects(await readTableFile(file));
+    const rows=objects.filter(o=>(o.name||"").trim());
+    if(!rows.length) return toast("لم أجد أسماء في الملف");
+    const out=await act("importNoor",{rows,term:"الفصل الثاني"});
+    if(out.ok){
+      $("noorResult").innerHTML=`<div class="banner">تم استيراد درجات ${out.imported} طالبة ✅
+      ${out.unmatched?.length?`<br>لم تتطابق ${out.unmatched.length}: ${out.unmatched.map(esc).join("، ")}<br>تأكدي أن أسماءهن مضافة في تبويب «البنات» بنفس الكتابة.`:""}</div>`;
+      const keep=$("noorResult").innerHTML; await refresh(); tab="noor"; render(); $("noorResult").innerHTML=keep;
+    }
+  }catch(e){ toast(e.message||"تعذر قراءة الملف"); }
+}
+/* ----- الإعدادات ----- */
+function vSettings(){
+  const local=localLoad();
+  const localCount=local? (local.students||[]).filter(s=>s.active!==false).length : 0;
+  return `<div class="card"><h2>⚙️ الإعدادات</h2>
+  <h3>تغيير كلمة السر</h3><div class="row">
+    <label>الحالية<input id="curPw" type="password"></label>
+    <label>الجديدة<input id="newPw" type="password"></label>
+    <label>تأكيد الجديدة<input id="newPw2" type="password"></label>
+    <button class="primary" onclick="changePassword()">تغيير كلمة السر</button></div>
+  <h3>الفصول</h3><p class="muted">فصل في كل سطر.</p>
+  <textarea id="classesBox" rows="6" style="width:100%">${esc(S.classes.join("\n"))}</textarea>
+  <p><button onclick="saveClasses()">حفظ الفصول</button></p>
+  ${mode==="server"&&localCount?`<h3>رفع بيانات الوضع المحلي المؤقت</h3>
+    <p>يوجد على هذا الجهاز ${localCount} طالبة في الوضع المحلي. ارفعيهن مع سلوكهن ودرجاتهن إلى الخادم الخاص دون تكرار.</p>
+    <button class="primary" onclick="uploadLocal()">⬆️ رفع البيانات المحلية للخادم</button>`:""}
+  ${mode==="local"?`<p class="banner">أنتِ في الوضع المحلي المؤقت. بعد تحديث الخادم، افتحي المنصة وسجّلي الدخول ثم ارفعي البيانات من هنا.</p>`:""}
+  </div>`;
+}
+async function changePassword(){
+  if($("newPw").value.length<6) return toast("كلمة السر الجديدة 6 أحرف على الأقل");
+  if($("newPw").value!==$("newPw2").value) return toast("كلمتا السر الجديدتان غير متطابقتين");
+  const out=await act("changePassword",{current:$("curPw").value,password:$("newPw").value});
+  if(out.ok){ token=out.token||token; sessionStorage.setItem("zainab_token",token); toast("تم تغيير كلمة السر ✅"); render(); }
+}
+async function saveClasses(){
+  const classes=$("classesBox").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!classes.length) return toast("اكتبي فصلًا واحدًا على الأقل");
+  const out=await act("saveClasses",{classes});
+  if(out.ok){ toast("تم حفظ الفصول ✅"); await refresh(); }
+}
+async function uploadLocal(){
+  const local=localLoad(); if(!local) return toast("لا بيانات محلية");
+  const byId={}; (local.students||[]).forEach(s=>byId[s.id]=s);
+  const out=await api("importAll",{
+    students:(local.students||[]).filter(s=>s.active!==false),
+    behavior:(local.behavior||[]).map(b=>({...b,studentName:b.studentName||byId[b.studentId]?.name||"",class:b.class||byId[b.studentId]?.class||""})),
+    grades:(local.grades||[]).map(g=>({...g,studentName:byId[g.studentId]?.name||"",class:g.class||byId[g.studentId]?.class||""}))
+  });
+  if(out.ok){ toast(`تم الرفع: ${out.studentsAdded} طالبة جديدة، ${out.behaviorAdded} سجل سلوك، ${out.gradesSaved} درجة ✅`); await refresh(); }
+  else toast(out.error||"تعذر الرفع");
+}
+boot();
+
+</script>
+</body></html>
