@@ -1,0 +1,24 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الأستاذة زينب للعلوم</title><style>
+body{font-family:system-ui,Tahoma;margin:0;background:#f4f8f7;color:#173b35}header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:28px}nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;position:sticky;top:0}button{border:0;border-radius:10px;padding:10px 14px;background:#ccfbf1;cursor:pointer}button.on{background:#0f766e;color:#fff}main{max-width:1100px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 10px #0001}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;padding:9px;text-align:right}input,select{padding:9px;border:1px solid #cbd5e1;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.big{font-size:30px;font-weight:800;color:#0f766e}@media print{nav,button{display:none}}
+</style></head><body><header><h1>🔬 منصة الأستاذة زينب للعلوم</h1><p>تحضير • اختبارات • واجبات • رصد درجات — الفصل الدراسي الثاني</p></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+// إعداد الخادم: ضع رابط Apps Script بعد النشر على حساب alawal
+const API_URL="";
+const demo={classes:["ثالث متوسط / 1","ثالث متوسط / 2","ثالث متوسط / 3","ثالث متوسط / 4","ثالث متوسط / 5"],
+lessons:["الذرة والعناصر","الجدول الدوري","الروابط الكيميائية","التفاعلات الكيميائية","الأحماض والقواعد"],
+students:[],assignments:[{title:"واجب الجدول الدوري",due:"الخميس",done:0}],tests:[{title:"تقويم الوحدة الأولى",q:10}]};
+let tab="home";
+const tabs=[["home","🏠 لوحة زينب"],["prep","📖 التحضير"],["tests","📝 الاختبارات"],["assign","✍️ الواجبات"],["grades","📊 رصد الدرجات"],["reports","🖨️ التقارير"],["noor","⬆️ استيراد نور"]];
+function render(){nav.innerHTML=tabs.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("");
+let h="";
+if(tab=="home")h=`<div class="grid"><div class="card"><div class="big">${demo.classes.length}</div>فصول</div><div class="card"><div class="big">${demo.lessons.length}</div>دروس تحضير</div><div class="card"><div class="big">${demo.assignments.length}</div>واجبات</div><div class="card"><div class="big">${demo.tests.length}</div>تقويمات</div></div><div class="card">أهلًا أستاذة زينب 🌿 كل شغلك مع البنات في مكان واحد.</div>`;
+if(tab=="prep")h=`<div class="card"><h2>تحضير الدروس</h2>${demo.lessons.map((l,i)=>`<p>${i+1}. ${l} <button onclick="print()">طباعة</button></p>`).join("")}<p>يبقى تحضير Since3M الحالي ويُربط هنا عند النشر.</p></div>`;
+if(tab=="tests")h=`<div class="card"><h2>اختبارات وتقويمات</h2><p>توليد اختبار من بنك الأسئلة، تصحيح فوري، مفاتيح الإجابة في الخادم فقط.</p><label>عدد الأسئلة <input type="number" value="10" min="1" max="50"></label> <button>توليد اختبار</button></div>`;
+if(tab=="assign")h=`<div class="card"><h2>الواجبات</h2>${demo.assignments.map(a=>`<p>${a.title} — التسليم ${a.due}</p>`).join("")}<button>إضافة واجب</button></div>`;
+if(tab=="grades")h=`<div class="card"><h2>رصد الدرجات</h2><select>${demo.classes.map(c=>`<option>${c}</option>`).join("")}</select><table><tr><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr><tr><td colspan="7">تُحمّل الأسماء من الشيت الخاص بعد تسجيل دخول الأستاذة زينب — لا أسماء في الموقع العام.</td></tr></table></div>`;
+if(tab=="reports")h=`<div class="card"><h2>التقارير</h2><button onclick="print()">كشف درجات للطباعة</button> <button>تصدير Excel</button><p>تقرير طالبة وفصل وتنبيه المتعثرات.</p></div>`;
+if(tab=="noor")h=`<div class="card"><h2>استيراد درجات نور</h2><p>صدّري Excel من نور وارفعيه هنا؛ المنصة تطابق الأسماء وتبلغك بغير المتطابق. لا تُحفظ كلمة سر نور أبدًا.</p><input type="file" accept=".xlsx,.csv" onchange="alert('سيُرسل للخادم الخاص عند النشر')"></div>`;
+app.innerHTML=h}render();
+</script><footer style="text-align:center;padding:20px">فاتن للحلول البرمجية · إدارة: المهندسة فاتن السعيد البيلي</footer></body></html>
