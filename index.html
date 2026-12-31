@@ -44,11 +44,13 @@ const BEHAVIOR_CATS = {
   "سلبي":["تأخر عن الحصة","نسيان الواجب","عدم إحضار الأدوات","تشويش بسيط","أخرى"],
   "مخالفة":["غياب دون عذر","استخدام الجوال","إساءة لزميلة","عدم الالتزام بالزي","تخريب ممتلكات","أخرى"]
 };
+/* بنوك أسئلة مستخرجة من أقسام «التقويم الختامي» في تحضير الدروس (prep.html): 13 درسًا × 10 أسئلة */
+const PREP_BANKS = [{"bank": "الفصل 7: البناء الذري والروابط الكيميائية — الدرس 1: اتحاد الذرات", "chapter": "الفصل 7: البناء الذري والروابط الكيميائية", "lesson": "اتحاد الذرات", "questions": [{"q": "الجسيمات الموجودة في نواة الذرة:", "o": ["الإلكترونات والبروتونات", "البروتونات والنيوترونات", "الإلكترونات والنيوترونات", "الإلكترونات فقط"], "a": 1, "w": "النواة تحتوي البروتونات والنيوترونات."}, {"q": "أقصى عدد من الإلكترونات يستوعبه مستوى الطاقة الثاني:", "o": ["2", "8", "18", "32"], "a": 1, "w": "2×2² = 8 إلكترونات."}, {"q": "الإلكترونات ذات الطاقة الأكبر هي:", "o": ["الأقرب إلى النواة", "الأبعد عن النواة", "الموجودة داخل النواة", "جميعها متساوية"], "a": 1, "w": "كلما ابتعد الإلكترون عن النواة زادت طاقته."}, {"q": "عدد مستويات الطاقة في ذرة عنصر يقع في الدورة الثالثة:", "o": ["1", "2", "3", "8"], "a": 2, "w": "رقم الدورة = عدد مستويات الطاقة."}, {"q": "عدد إلكترونات المستوى الخارجي لعناصر المجموعة 17:", "o": ["1", "7", "8", "17"], "a": 1, "w": "الهالوجينات لها 7 إلكترونات خارجية."}, {"q": "الغازات النبيلة مستقرة لأن:", "o": ["مستواها الخارجي مكتمل", "كتلتها كبيرة", "ليس لها إلكترونات", "نواتها سالبة"], "a": 0, "w": "مستواها الخارجي مكتمل بالإلكترونات."}, {"q": "التمثيل النقطي للإلكترونات يبيّن:", "o": ["جميع إلكترونات الذرة", "إلكترونات المستوى الخارجي فقط", "البروتونات", "النيوترونات"], "a": 1, "w": "يبيّن إلكترونات المستوى الخارجي فقط."}, {"q": "التوزيع الإلكتروني لذرة الصوديوم (11 إلكترونًا):", "o": ["2، 9", "2، 8، 1", "8، 2، 1", "1، 8، 2"], "a": 1, "w": "2 في الأول، 8 في الثاني، 1 في الثالث."}, {"q": "القوة التي تربط بين ذرتين أو أكثر:", "o": ["الرابطة الكيميائية", "الجاذبية الأرضية", "الاحتكاك", "المغناطيسية"], "a": 0, "w": "تعريف الرابطة الكيميائية."}, {"q": "تتشابه عناصر المجموعة الواحدة في خصائصها لأن لها العدد نفسه من:", "o": ["النيوترونات", "مستويات الطاقة", "الإلكترونات الخارجية", "البروتونات"], "a": 2, "w": "لها العدد نفسه من إلكترونات المستوى الخارجي."}]}, {"bank": "الفصل 7: البناء الذري والروابط الكيميائية — الدرس 2: ارتباط العناصر", "chapter": "الفصل 7: البناء الذري والروابط الكيميائية", "lesson": "ارتباط العناصر", "questions": [{"q": "تنشأ الرابطة الأيونية عن:", "o": ["مشاركة الإلكترونات", "انتقال الإلكترونات من ذرة لأخرى", "تحرك الإلكترونات بحرية", "تشارك البروتونات"], "a": 1, "w": "تفقد ذرة إلكترونات وتكتسبها أخرى فتتجاذب الأيونات."}, {"q": "ذرة الصوديوم بعد فقد إلكترونها الخارجي تصبح:", "o": ["Na⁻", "Na⁺", "Na²⁺", "ذرة متعادلة"], "a": 1, "w": "أيون موجب الشحنة."}, {"q": "الرابطة التي تتكون بين ذرتي هيدروجين في H₂:", "o": ["أيونية", "فلزية", "تساهمية غير قطبية", "تساهمية قطبية"], "a": 2, "w": "ذرتان متماثلتان تتشاركان بالتساوي."}, {"q": "جزيء الماء:", "o": ["قطبي", "غير قطبي", "أيوني", "فلزي"], "a": 0, "w": "يجذب الأكسجين الإلكترونات المشتركة أكثر من الهيدروجين."}, {"q": "تفسّر الرابطة الفلزية:", "o": ["هشاشة الفلزات", "توصيل الفلزات للكهرباء", "ذوبان الملح", "قطبية الماء"], "a": 1, "w": "الإلكترونات الحرة تنقل التيار."}, {"q": "أيّ مما يلي مركب أيوني؟", "o": ["CO₂", "H₂O", "NaCl", "O₂"], "a": 2, "w": "يتكوّن من فلز ولافلز."}, {"q": "عدد ذرات الهيدروجين في الصيغة NH₃:", "o": ["1", "2", "3", "4"], "a": 2, "w": "الرقم السفلي 3."}, {"q": "الجسيم المتعادل الذي يتكوّن من ذرات مرتبطة بروابط تساهمية:", "o": ["الأيون", "الجزيء", "الإلكترون", "البلورة الأيونية"], "a": 1, "w": "تعريف الجزيء."}, {"q": "الرابطة في جزيء النيتروجين N₂:", "o": ["أحادية", "ثنائية", "ثلاثية", "أيونية"], "a": 2, "w": "تتشارك الذرتان ثلاثة أزواج من الإلكترونات."}, {"q": "يصبح أيون الماغنسيوم Mg²⁺ لأنه:", "o": ["اكتسب إلكترونين", "فقد إلكترونين", "فقد بروتونين", "اكتسب بروتونين"], "a": 1, "w": "يفقد إلكتروني مستواه الخارجي."}]}, {"bank": "الفصل 8: التفاعلات الكيميائية — الدرس 1: الصيغ والمعادلات الكيميائية", "chapter": "الفصل 8: التفاعلات الكيميائية", "lesson": "الصيغ والمعادلات الكيميائية", "questions": [{"q": "أيّ مما يلي تغير كيميائي؟", "o": ["انصهار الجليد", "تمزيق الورق", "صدأ الحديد", "ذوبان السكر"], "a": 2, "w": "تنتج مادة جديدة هي الصدأ."}, {"q": "المواد التي تُكتب يسار السهم في المعادلة:", "o": ["النواتج", "المتفاعلات", "العوامل المحفزة", "المحاليل"], "a": 1, "w": "المتفاعلات يسار السهم."}, {"q": "الرمز (aq) يعني:", "o": ["صلب", "سائل", "غاز", "محلول مائي"], "a": 3, "w": "aq من aqueous أي مائي."}, {"q": "العالِم الذي وضع قانون حفظ الكتلة:", "o": ["نيوتن", "لافوازييه", "دالتون", "مندليف"], "a": 1, "w": "أنطوان لافوازييه."}, {"q": "المعادلة الموزونة لتكوين الماء:", "o": ["H₂ + O₂ → H₂O", "2H₂ + O₂ → 2H₂O", "H₂ + 2O₂ → H₂O", "H + O → H₂O"], "a": 1, "w": "4 ذرات H و2 O في كل طرف."}, {"q": "عند موازنة المعادلة لا يجوز تغيير:", "o": ["المعاملات", "الأرقام السفلية", "ترتيب المتفاعلات", "اتجاه القراءة"], "a": 1, "w": "تغيير الأرقام السفلية يغيّر المادة."}, {"q": "تفاعل يطلق حرارة إلى الوسط المحيط:", "o": ["ماص للحرارة", "طارد للحرارة", "تغير فيزيائي", "تفاعل متعادل"], "a": 1, "w": "التفاعل الطارد للحرارة."}, {"q": "التحليل الكهربائي للماء تفاعل:", "o": ["طارد للطاقة", "ماص للطاقة", "فيزيائي", "لا يحتاج طاقة"], "a": 1, "w": "يحتاج طاقة كهربائية مستمرة."}, {"q": "إذا تفاعل 10 g من مادة مع 5 g من أخرى في نظام مغلق، فكتلة النواتج:", "o": ["5 g", "10 g", "15 g", "50 g"], "a": 2, "w": "كتلة النواتج = كتلة المتفاعلات."}, {"q": "المعامل المناسب أمام NH₃ في: N₂ + 3H₂ → __NH₃", "o": ["1", "2", "3", "6"], "a": 1, "w": "2 ذرة N و6 ذرات H في كل طرف."}]}, {"bank": "الفصل 8: التفاعلات الكيميائية — الدرس 2: سرعة التفاعلات الكيميائية", "chapter": "الفصل 8: التفاعلات الكيميائية", "lesson": "سرعة التفاعلات الكيميائية", "questions": [{"q": "أقل كمية من الطاقة اللازمة لبدء التفاعل:", "o": ["طاقة الحركة", "طاقة التنشيط", "الطاقة النووية", "طاقة الوضع"], "a": 1, "w": "تعريف طاقة التنشيط."}, {"q": "رفع درجة الحرارة يؤدي إلى:", "o": ["إبطاء التفاعل", "تسريع التفاعل", "إيقاف التفاعل", "لا تأثير"], "a": 1, "w": "تزداد سرعة الجسيمات وتصادماتها."}, {"q": "مسحوق السكر يذوب ويتفاعل أسرع من مكعب السكر بسبب زيادة:", "o": ["الكتلة", "مساحة السطح", "الكثافة", "الحجم"], "a": 1, "w": "تتعرض جسيمات أكثر للتصادم."}, {"q": "العامل المحفز يسرّع التفاعل لأنه:", "o": ["يرفع طاقة التنشيط", "يخفض طاقة التنشيط", "يُستهلك في التفاعل", "يزيد كتلة النواتج"], "a": 1, "w": "يخفض طاقة التنشيط ولا يُستهلك."}, {"q": "العوامل المحفزة البروتينية في المخلوقات الحية:", "o": ["المثبطات", "الإنزيمات", "الأملاح", "الأحماض"], "a": 1, "w": "الإنزيمات."}, {"q": "المواد الحافظة في الأطعمة تعمل:", "o": ["محفزات", "مثبطات", "إنزيمات", "متفاعلات"], "a": 1, "w": "تبطئ التفاعلات المسببة للفساد."}, {"q": "زيادة تركيز المواد المتفاعلة:", "o": ["تقلل التصادمات", "تزيد التصادمات وسرعة التفاعل", "لا تؤثر", "توقف التفاعل"], "a": 1, "w": "جسيمات أكثر في الحجم نفسه."}, {"q": "تقاس سرعة التفاعل بالتغير في كمية المادة خلال:", "o": ["وحدة الكتلة", "وحدة الزمن", "وحدة الحجم", "وحدة الطاقة"], "a": 1, "w": "التغير ÷ الزمن."}, {"q": "يُستخدم المحوّل الحفاز في السيارات لـ:", "o": ["زيادة السرعة", "تحويل الغازات الضارة إلى أقل ضررًا", "تبريد المحرك", "توفير الوقود"], "a": 1, "w": "يحتوي عوامل محفزة."}, {"q": "يحفظ التبريد الطعام لأن انخفاض الحرارة:", "o": ["يسرّع التفاعلات", "يبطئ التفاعلات", "يزيد التركيز", "يزيد مساحة السطح"], "a": 1, "w": "تتحرك الجسيمات أبطأ."}]}, {"bank": "الفصل 9: الحركة والزخم — الدرس 1: الحركة", "chapter": "الفصل 9: الحركة والزخم", "lesson": "الحركة", "questions": [{"q": "المسافة والاتجاه من نقطة البداية إلى النهاية:", "o": ["السرعة", "الإزاحة", "المسافة", "التسارع"], "a": 1, "w": "تعريف الإزاحة."}, {"q": "وحدة السرعة في النظام الدولي:", "o": ["m", "s", "m/s", "kg"], "a": 2, "w": "متر لكل ثانية."}, {"q": "قطع عدّاء 200 m في 25 s. سرعته المتوسطة:", "o": ["8 m/s", "5 m/s", "225 m/s", "0.125 m/s"], "a": 0, "w": "200 ÷ 25 = 8 m/s"}, {"q": "السرعة التي يقرؤها عدّاد السيارة في لحظة ما:", "o": ["المتوسطة", "اللحظية", "المتجهة", "الثابتة"], "a": 1, "w": "السرعة اللحظية."}, {"q": "«60 km/h شمالًا» مثال على:", "o": ["المسافة", "السرعة المتجهة", "الإزاحة", "الزمن"], "a": 1, "w": "سرعة مع اتجاه."}, {"q": "خط أفقي في منحنى المسافة – الزمن يعني أن الجسم:", "o": ["يتسارع", "ساكن", "يتحرك بسرعة كبيرة", "يتباطأ"], "a": 1, "w": "المسافة لا تتغير."}, {"q": "مشت طالبة 3 m شرقًا ثم 3 m غربًا. إزاحتها:", "o": ["6 m", "3 m", "0 m", "9 m"], "a": 2, "w": "عادت إلى نقطة البداية."}, {"q": "ميل منحنى المسافة – الزمن يمثّل:", "o": ["التسارع", "السرعة", "الكتلة", "القوة"], "a": 1, "w": "التغير في المسافة ÷ التغير في الزمن."}, {"q": "المسافة التي تقطعها سيارة سرعتها 20 m/s خلال 10 s:", "o": ["2 m", "30 m", "200 m", "0.5 m"], "a": 2, "w": "ف = ع × ز = 20 × 10"}, {"q": "تتغير السرعة المتجهة لسيارة تسير بسرعة ثابتة على منعطف لأن:", "o": ["مقدار سرعتها يتغير", "اتجاهها يتغير", "كتلتها تتغير", "المسافة ثابتة"], "a": 1, "w": "تغيّر الاتجاه يغيّر السرعة المتجهة."}]}, {"bank": "الفصل 9: الحركة والزخم — الدرس 2: التسارع", "chapter": "الفصل 9: الحركة والزخم", "lesson": "التسارع", "questions": [{"q": "التسارع هو التغير في:", "o": ["المسافة", "السرعة المتجهة مقسومًا على الزمن", "الكتلة", "الإزاحة"], "a": 1, "w": "تعريف التسارع."}, {"q": "وحدة التسارع:", "o": ["m/s", "m/s²", "kg", "N"], "a": 1, "w": "متر لكل ثانية تربيع."}, {"q": "سيارة انطلقت من السكون ووصلت 30 m/s خلال 6 s. تسارعها:", "o": ["5 m/s²", "180 m/s²", "36 m/s²", "0.2 m/s²"], "a": 0, "w": "30 ÷ 6 = 5"}, {"q": "التسارع السالب يعني أن الجسم:", "o": ["يتوقف فورًا", "تتناقص سرعته", "تتزايد سرعته", "يتحرك للخلف دائمًا"], "a": 1, "w": "التسارع عكس اتجاه الحركة."}, {"q": "جسم يتحرك بسرعة ثابتة في خط مستقيم تسارعه:", "o": ["موجب", "سالب", "صفر", "لا يمكن تحديده"], "a": 2, "w": "لا تغير في السرعة المتجهة."}, {"q": "لعبة الدوامة تدور بسرعة ثابتة المقدار، فراكبها:", "o": ["لا يتسارع", "يتسارع لتغيّر اتجاهه", "سرعته صفر", "تسارعه سالب دائمًا"], "a": 1, "w": "الاتجاه يتغير باستمرار."}, {"q": "الخط الأفقي في منحنى السرعة – الزمن يدل على:", "o": ["تسارع موجب", "سرعة ثابتة", "توقف الجسم دائمًا", "تسارع سالب"], "a": 1, "w": "السرعة لا تتغير."}, {"q": "تباطأت دراجة من 10 m/s إلى 4 m/s خلال 2 s. تسارعها:", "o": ["3 m/s²", "−3 m/s²", "7 m/s²", "−7 m/s²"], "a": 1, "w": "(4 − 10) ÷ 2 = −3"}, {"q": "أيّ الحالات التالية لا يوجد فيها تسارع؟", "o": ["سيارة تنعطف", "كرة مقذوفة لأعلى", "قطار يسير بسرعة ثابتة في خط مستقيم", "دراجة تتوقف"], "a": 2, "w": "لا تغير في المقدار ولا الاتجاه."}, {"q": "إذا كان تسارع جسم 3 m/s² فإن سرعته:", "o": ["تزيد 3 m/s كل ثانية", "تزيد 3 m كل ثانية", "ثابتة 3 m/s", "تقل 3 m/s كل ثانية"], "a": 0, "w": "معنى التسارع."}]}, {"bank": "الفصل 9: الحركة والزخم — الدرس 3: الزخم والتصادمات", "chapter": "الفصل 9: الحركة والزخم", "lesson": "الزخم والتصادمات", "questions": [{"q": "الزخم يساوي:", "o": ["الكتلة ÷ السرعة", "الكتلة × السرعة المتجهة", "القوة × الزمن ÷ الكتلة", "المسافة ÷ الزمن"], "a": 1, "w": "خ = ك × ع"}, {"q": "وحدة الزخم:", "o": ["kg·m/s", "m/s²", "N", "kg"], "a": 0, "w": "كيلوجرام · متر لكل ثانية."}, {"q": "زخم جسم كتلته 4 kg يتحرك بسرعة 3 m/s:", "o": ["7", "1.3", "12", "0.75"], "a": 2, "w": "4 × 3 = 12 kg·m/s"}, {"q": "يزداد القصور الذاتي للجسم بزيادة:", "o": ["سرعته", "كتلته", "حجمه فقط", "لونه"], "a": 1, "w": "القصور الذاتي مرتبط بالكتلة."}, {"q": "يبقى الزخم الكلي محفوظًا إذا:", "o": ["أثرت قوة خارجية", "لم تؤثر قوة خارجية", "زادت السرعة", "قلّت الكتلة"], "a": 1, "w": "نص قانون حفظ الزخم."}, {"q": "في التصادم الملتحم:", "o": ["يرتد الجسمان", "يتحرك الجسمان معًا", "يتوقف الجسمان دائمًا", "يزداد الزخم"], "a": 1, "w": "يلتحمان ويتحركان بسرعة واحدة."}, {"q": "عربة 2 kg تتحرك بسرعة 3 m/s تلتحم بعربة ساكنة 1 kg. سرعتهما معًا:", "o": ["1 m/s", "2 m/s", "3 m/s", "6 m/s"], "a": 1, "w": "الزخم 6 = (2+1) × ع ← ع = 2 m/s"}, {"q": "شاحنة وسيارة بالسرعة نفسها؛ الأكبر زخمًا:", "o": ["السيارة", "الشاحنة", "متساويان", "لا يمكن المقارنة"], "a": 1, "w": "كتلة الشاحنة أكبر."}, {"q": "تتوقف الكرة المتدحرجة في النهاية بسبب:", "o": ["فناء الزخم", "قوة الاحتكاك الخارجية", "زيادة كتلتها", "القصور الذاتي"], "a": 1, "w": "قوة خارجية غيّرت الزخم."}, {"q": "اتجاه الزخم هو اتجاه:", "o": ["القوة دائمًا", "السرعة المتجهة", "الجاذبية", "الأعلى"], "a": 1, "w": "الزخم كمية متجهة باتجاه السرعة."}]}, {"bank": "الفصل 10: القوة وقوانين نيوتن — الدرس 1: القانونان الأول والثاني لنيوتن في الحركة", "chapter": "الفصل 10: القوة وقوانين نيوتن", "lesson": "القانونان الأول والثاني لنيوتن في الحركة", "questions": [{"q": "وحدة قياس القوة:", "o": ["الكيلوجرام", "النيوتن", "الجول", "المتر"], "a": 1, "w": "N = kg·m/s²"}, {"q": "قوتان 50 N شرقًا و50 N غربًا تؤثران في جسم. القوة المحصلة:", "o": ["100 N شرقًا", "0 N", "50 N غربًا", "25 N"], "a": 1, "w": "قوى متزنة."}, {"q": "«يبقى الجسم الساكن ساكنًا ما لم تؤثر فيه قوة محصلة» هو:", "o": ["القانون الأول لنيوتن", "القانون الثاني", "القانون الثالث", "قانون حفظ الكتلة"], "a": 0, "w": "قانون القصور الذاتي."}, {"q": "الاحتكاك الذي يمنع الجسم الساكن من بدء الحركة:", "o": ["السكوني", "الانزلاقي", "التدحرجي", "الهوائي"], "a": 0, "w": "الاحتكاك السكوني."}, {"q": "قوة محصلة 40 N تؤثر في جسم كتلته 8 kg. تسارعه:", "o": ["320 m/s²", "5 m/s²", "48 m/s²", "0.2 m/s²"], "a": 1, "w": "40 ÷ 8 = 5"}, {"q": "وزن جسم كتلته 10 kg على الأرض تقريبًا:", "o": ["10 N", "98 N", "0.98 N", "980 N"], "a": 1, "w": "10 × 9.8"}, {"q": "عند السفر إلى القمر:", "o": ["تقل الكتلة", "يقل الوزن وتبقى الكتلة ثابتة", "يزيد الوزن", "تزيد الكتلة"], "a": 1, "w": "جاذبية القمر أقل."}, {"q": "أقل أنواع الاحتكاك:", "o": ["السكوني", "الانزلاقي", "التدحرجي", "جميعها متساوية"], "a": 2, "w": "لذلك تُستعمل العجلات."}, {"q": "بزيادة الكتلة مع ثبات القوة، التسارع:", "o": ["يزداد", "يقل", "لا يتغير", "يصبح صفرًا"], "a": 1, "w": "التسارع يتناسب عكسيًا مع الكتلة."}, {"q": "القوة التي تبقي القمر الاصطناعي في مداره الدائري:", "o": ["الاحتكاك", "الجاذبية (قوة مركزية)", "مقاومة الهواء", "المغناطيسية"], "a": 1, "w": "تتجه نحو مركز الأرض."}]}, {"bank": "الفصل 10: القوة وقوانين نيوتن — الدرس 2: القانون الثالث لنيوتن", "chapter": "الفصل 10: القوة وقوانين نيوتن", "lesson": "القانون الثالث لنيوتن", "questions": [{"q": "قوتا الفعل ورد الفعل:", "o": ["متساويتان ومتعاكستان وتؤثران في الجسم نفسه", "متساويتان ومتعاكستان وتؤثران في جسمين مختلفين", "مختلفتان في المقدار", "في الاتجاه نفسه"], "a": 1, "w": "نص القانون الثالث."}, {"q": "عندما تدفعين الجدار بقوة 30 N، يدفعك الجدار بقوة:", "o": ["0 N", "15 N", "30 N", "60 N"], "a": 2, "w": "مساوية في المقدار."}, {"q": "ينطلق الصاروخ إلى أعلى لأن:", "o": ["الهواء يدفعه", "الغازات المندفعة لأسفل تدفعه لأعلى", "الجاذبية تقل", "كتلته تزداد"], "a": 1, "w": "رد فعل الغازات."}, {"q": "تدفع متزلجة كتلتها 30 kg أخرى كتلتها 60 kg. تسارع الأولى بالنسبة للثانية:", "o": ["نصفه", "مساوٍ له", "ضعفه", "أربعة أضعافه"], "a": 2, "w": "القوة نفسها والكتلة النصف."}, {"q": "يندفع السباح للأمام عند دفع جدار المسبح للخلف بسبب:", "o": ["القانون الأول", "القانون الثالث", "حفظ الكتلة", "الاحتكاك"], "a": 1, "w": "الجدار يدفعه بقوة رد فعل."}, {"q": "لا نلاحظ حركة الأرض عندما تجذب كرة ساقطة الأرض لأن:", "o": ["الكرة لا تؤثر بقوة", "كتلة الأرض كبيرة جدًا", "القوة صفر", "الأرض ثابتة دائمًا"], "a": 1, "w": "التسارع ضئيل جدًا."}, {"q": "روّاد الفضاء في المكوك يطفون لأنهم:", "o": ["بلا وزن حقيقي", "يسقطون سقوطًا حرًا مع المكوك", "بعيدون عن الجاذبية تمامًا", "كتلتهم صفر"], "a": 1, "w": "انعدام الوزن الظاهري."}, {"q": "عندما يقفز شخص من قارب إلى الشاطئ، يتحرك القارب:", "o": ["نحو الشاطئ", "بعيدًا عن الشاطئ", "لا يتحرك", "إلى أعلى"], "a": 1, "w": "رد فعل دفع القارب للخلف."}, {"q": "عند المشي، تدفع قدمك الأرض إلى:", "o": ["الأمام", "الخلف", "أعلى", "لا تدفعها"], "a": 1, "w": "فتدفعك الأرض للأمام."}, {"q": "أيّ مما يلي مثال على القانون الثالث؟", "o": ["اندفاع الركاب للأمام عند توقف السيارة", "ارتداد البندقية عند إطلاق الرصاصة", "تسارع سيارة بزيادة القوة", "توقف كرة بالاحتكاك"], "a": 1, "w": "الرصاصة للأمام والبندقية للخلف."}]}, {"bank": "الفصل 11: الكهرباء — الدرس 1: التيار الكهربائي", "chapter": "الفصل 11: الكهرباء", "lesson": "التيار الكهربائي", "questions": [{"q": "يصبح الجسم موجب الشحنة عندما:", "o": ["يكتسب إلكترونات", "يفقد إلكترونات", "يكتسب بروتونات", "يفقد نيوترونات"], "a": 1, "w": "يصبح عدد البروتونات أكبر."}, {"q": "الشحنات المتشابهة:", "o": ["تتجاذب", "تتنافر", "لا تتأثر", "تتعادل"], "a": 1, "w": "المتشابهة تتنافر."}, {"q": "أيّ المواد التالية عازل؟", "o": ["النحاس", "الألومنيوم", "البلاستيك", "الحديد"], "a": 2, "w": "البلاستيك لا ينقل الإلكترونات بسهولة."}, {"q": "البرق مثال على:", "o": ["التيار المستمر", "التفريغ الكهربائي", "العزل", "المقاومة"], "a": 1, "w": "انتقال سريع للشحنة الساكنة."}, {"q": "وحدة قياس التيار الكهربائي:", "o": ["الفولت", "الأوم", "الأمبير", "الواط"], "a": 2, "w": "الأمبير A."}, {"q": "وحدة قياس الجهد الكهربائي:", "o": ["الفولت", "الأوم", "الأمبير", "النيوتن"], "a": 0, "w": "الفولت V."}, {"q": "تحوّل البطارية الطاقة:", "o": ["الكهربائية إلى كيميائية", "الكيميائية إلى كهربائية", "الحرارية إلى ضوئية", "الحركية إلى كهربائية"], "a": 1, "w": "بتفاعل كيميائي داخلها."}, {"q": "تزداد مقاومة السلك عندما:", "o": ["يقصر ويسمك", "يطول ويرفع (يدق)", "يصبح من النحاس", "يبرد"], "a": 1, "w": "الطول يزيدها والسمك يقللها."}, {"q": "توصيل الجسم المشحون بالأرض لتفريغ شحنته:", "o": ["العزل", "التأريض", "الدلك", "الحث"], "a": 1, "w": "مثل مانعة الصواعق."}, {"q": "يتوقف التيار الكهربائي إذا:", "o": ["أُغلقت الدائرة", "فُتحت الدائرة", "زاد الجهد", "استُخدم سلك نحاسي"], "a": 1, "w": "يحتاج التيار إلى مسار مغلق."}]}, {"bank": "الفصل 11: الكهرباء — الدرس 2: الدوائر الكهربائية", "chapter": "الفصل 11: الكهرباء", "lesson": "الدوائر الكهربائية", "questions": [{"q": "قانون أوم:", "o": ["ج = ت × م", "ج = ت ÷ م", "ت = ج × م", "م = ج × ت"], "a": 0, "w": "الجهد = التيار × المقاومة."}, {"q": "التيار المار في مقاومة 4 Ω موصولة بجهد 12 V:", "o": ["48 A", "3 A", "16 A", "0.33 A"], "a": 1, "w": "12 ÷ 4 = 3 A"}, {"q": "الدائرة التي فيها مسار واحد للتيار:", "o": ["التوالي", "التوازي", "المختلطة", "المفتوحة"], "a": 0, "w": "دائرة التوالي."}, {"q": "في دائرة التوازي، إذا تلف مصباح فإن بقية المصابيح:", "o": ["تنطفئ", "تبقى مضيئة", "تنصهر", "يقل جهدها إلى الصفر"], "a": 1, "w": "لكل مصباح مسار مستقل."}, {"q": "وحدة القدرة الكهربائية:", "o": ["الأمبير", "الواط", "الأوم", "الفولت"], "a": 1, "w": "الواط W."}, {"q": "قدرة جهاز يعمل بجهد 220 V وتيار 2 A:", "o": ["110 W", "222 W", "440 W", "218 W"], "a": 2, "w": "2 × 220 = 440 W"}, {"q": "جهاز قدرته 2 kW يعمل 3 ساعات يستهلك:", "o": ["6 kWh", "1.5 kWh", "5 kWh", "0.67 kWh"], "a": 0, "w": "2 × 3 = 6 kWh"}, {"q": "السلك الرفيع الذي ينصهر عند زيادة التيار:", "o": ["القاطع", "المنصهر (الفيوز)", "المقاومة", "البطارية"], "a": 1, "w": "المنصهر."}, {"q": "بزيادة المقاومة مع ثبات الجهد، التيار:", "o": ["يزداد", "يقل", "لا يتغير", "يتضاعف"], "a": 1, "w": "ت = ج ÷ م"}, {"q": "تُوصل أجهزة المنزل على:", "o": ["التوالي", "التوازي", "بلا أسلاك", "مقاومة واحدة"], "a": 1, "w": "ليعمل كل جهاز مستقلًا."}]}, {"bank": "الفصل 12: المغناطيسية — الدرس 1: الخصائص العامة للمغناطيس", "chapter": "الفصل 12: المغناطيسية", "lesson": "الخصائص العامة للمغناطيس", "questions": [{"q": "الأقطاب المغناطيسية المتشابهة:", "o": ["تتجاذب", "تتنافر", "لا تتأثر", "تفقد مغناطيسيتها"], "a": 1, "w": "المتشابهة تتنافر."}, {"q": "تخرج خطوط المجال المغناطيسي من:", "o": ["القطب الجنوبي", "القطب الشمالي", "منتصف المغناطيس", "لا تخرج"], "a": 1, "w": "وتدخل في الجنوبي."}, {"q": "يكون المجال المغناطيسي أقوى:", "o": ["عند الأقطاب", "عند منتصف المغناطيس", "بعيدًا عن المغناطيس", "متساويًا في كل مكان"], "a": 0, "w": "تتقارب الخطوط عند الأقطاب."}, {"q": "أيّ المواد التالية ينجذب إلى المغناطيس؟", "o": ["الألومنيوم", "النحاس", "الحديد", "الذهب"], "a": 2, "w": "الحديد مادة مغناطيسية."}, {"q": "مجموعة ذرات تترتب أقطابها في الاتجاه نفسه:", "o": ["المجال المغناطيسي", "المنطقة المغناطيسية", "الغلاف المغناطيسي", "البوصلة"], "a": 1, "w": "تعريف المنطقة المغناطيسية."}, {"q": "عند كسر مغناطيس إلى نصفين:", "o": ["يصبح لكل نصف قطب واحد", "يصبح كل نصف مغناطيسًا له قطبان", "تختفي المغناطيسية", "يتجاذب النصفان دائمًا من القطب نفسه"], "a": 1, "w": "كل قطعة مغناطيس كامل."}, {"q": "يحمي الغلاف المغناطيسي الأرض من:", "o": ["الأمطار", "الجسيمات المشحونة القادمة من الشمس", "الزلازل", "الرياح"], "a": 1, "w": "الرياح الشمسية."}, {"q": "القطب الشمالي لإبرة البوصلة يتجه نحو:", "o": ["الجنوب الجغرافي", "الشمال الجغرافي", "الشرق", "الغرب"], "a": 1, "w": "ينجذب إلى القطب المغناطيسي الجنوبي للأرض."}, {"q": "يفقد المغناطيس مغناطيسيته عند:", "o": ["تبريده", "تسخينه أو طرقه بشدة", "تقريبه من مغناطيس", "طلائه"], "a": 1, "w": "تتبعثر المناطق المغناطيسية."}, {"q": "سبب مغناطيسية الأرض:", "o": ["الصخور السطحية", "حركة الحديد والنيكل المنصهرين في اللب الخارجي", "الغلاف الجوي", "دوران القمر"], "a": 1, "w": "تيارات في اللب الخارجي."}]}, {"bank": "الفصل 12: المغناطيسية — الدرس 2: الكهرومغناطيسية", "chapter": "الفصل 12: المغناطيسية", "lesson": "الكهرومغناطيسية", "questions": [{"q": "السلك الذي يسري فيه تيار كهربائي:", "o": ["لا يتأثر بالمغناطيس", "يولّد حوله مجالًا مغناطيسيًا", "يصبح عازلًا", "يفقد التيار"], "a": 1, "w": "التيار يولّد مجالًا مغناطيسيًا."}, {"q": "أيّ مما يلي لا يزيد قوة المغناطيس الكهربائي؟", "o": ["زيادة عدد اللفات", "زيادة شدة التيار", "إضافة قلب حديدي", "استخدام قلب من الخشب"], "a": 3, "w": "الخشب ليس مادة مغناطيسية."}, {"q": "يحوّل المحرك الكهربائي الطاقة:", "o": ["الحركية إلى كهربائية", "الكهربائية إلى حركية", "الكيميائية إلى كهربائية", "الضوئية إلى حرارية"], "a": 1, "w": "كالمروحة والخلاط."}, {"q": "يحوّل المولد الكهربائي الطاقة:", "o": ["الحركية إلى كهربائية", "الكهربائية إلى حركية", "الحرارية إلى كيميائية", "الكهربائية إلى ضوئية"], "a": 0, "w": "بالحث الكهرومغناطيسي."}, {"q": "التيار المستخدم في المنازل:", "o": ["مستمر", "متردد", "ساكن", "مغناطيسي"], "a": 1, "w": "تنتجه المولدات في محطات الكهرباء."}, {"q": "تيار البطارية:", "o": ["متردد", "مستمر", "لا يوجد", "متغير الاتجاه"], "a": 1, "w": "في اتجاه واحد."}, {"q": "الجهاز الذي يرفع الجهد الكهربائي أو يخفضه:", "o": ["المولد", "المحرك", "المحوّل", "الجلفانومتر"], "a": 2, "w": "المحوّل الكهربائي."}, {"q": "محوّل ملفه الابتدائي 100 لفة والثانوي 50 لفة، جهد الدخل 220 V. جهد الخرج:", "o": ["440 V", "220 V", "110 V", "50 V"], "a": 2, "w": "الجهد يتناسب مع عدد اللفات: 220 × 50 ÷ 100."}, {"q": "الأضواء الملونة قرب القطبين:", "o": ["البرق", "الشفق القطبي", "قوس المطر", "الشهب"], "a": 1, "w": "تصادم الجسيمات المشحونة مع الغلاف الجوي."}, {"q": "مواد تفقد مقاومتها الكهربائية عند تبريدها جدًا:", "o": ["العوازل", "الموصلات الفائقة", "أشباه الموصلات", "المغانط الدائمة"], "a": 1, "w": "الموصلات الفائقة."}]}];
 let mode = "loading"; // server | local
-let token = sessionStorage.getItem("zainab_token") || "";
+let token = sessionStorage.getItem("zainab_token") || localStorage.getItem("zainab_token_ls") || "";
 let tab = "home";
-let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],classes:DEFAULT_CLASSES.slice()};
-let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي"};
+let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],banks:[],participation:[],classes:DEFAULT_CLASSES.slice()};
+let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي", bankChapter:"", bankSearch:"", wheelClass:"", wheelLesson:"", partClass:""};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -184,7 +186,8 @@ function localLoad(){
 function localSave(db){ localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); }
 function localDb(){
   let db=localLoad();
-  if (!db){ db={passHash:"",students:[],grades:[],assignments:[],tests:[],behavior:[],classes:DEFAULT_CLASSES.slice()}; localSave(db); }
+  if (!db){ db={passHash:"",students:[],grades:[],assignments:[],tests:[],behavior:[],banks:[],participation:[],classes:DEFAULT_CLASSES.slice()}; localSave(db); }
+  db.banks=db.banks||[]; db.participation=db.participation||[];
   return db;
 }
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -202,7 +205,7 @@ async function localAction(action,data={}){
       if(!data.password||data.password.length<6) return {ok:false,error:"كلمة السر الجديدة 6 أحرف على الأقل"};
       db.passHash=await sha256(data.password); save(); return {ok:true,token:"local"};
     case "logout": return {ok:true};
-    case "bootstrap": return {ok:true,students:db.students.filter(s=>s.active!==false),grades:db.grades,assignments:db.assignments,tests:db.tests,behavior:db.behavior,classes:db.classes};
+    case "bootstrap": return {ok:true,students:db.students.filter(s=>s.active!==false),grades:db.grades,assignments:db.assignments,tests:db.tests,behavior:db.behavior,banks:db.banks,participation:db.participation,classes:db.classes};
     case "saveStudent": { const name=(data.name||"").trim(), cls=(data.class||"").trim();
       if(!name||!cls) return {ok:false,error:"الاسم والفصل مطلوبان"};
       if(db.students.some(s=>s.active!==false&&s.name.trim()===name&&s.class===cls&&s.id!==data.id)) return {ok:false,error:"هذه الطالبة موجودة أصلًا في نفس الفصل"};
@@ -237,6 +240,39 @@ async function localAction(action,data={}){
       db.behavior.push(rec); save(); return {ok:true,record:rec}; }
     case "deleteBehavior": db.behavior=db.behavior.filter(x=>x.id!==data.id); save(); return {ok:true};
     case "saveClasses": db.classes=data.classes; save(); return {ok:true,classes:db.classes};
+    case "importBanks": { let added=0,skipped=0;
+      for(const b of data.banks||[]) for(const q of b.questions||[]){
+        if(db.banks.some(x=>x.bank===b.bank&&x.question===q.q)){skipped++;continue;}
+        db.banks.push({id:uid(),bank:b.bank,chapter:b.chapter||"",lesson:b.lesson||"",question:q.q,options:q.o,answer:q.a,why:q.w||"",source:"تقويم التحضير"}); added++; }
+      save(); return {ok:true,added,skipped,total:db.banks.length}; }
+    case "saveBankQuestion": { const opts=(data.options||[]).map(x=>String(x).trim()).filter(Boolean);
+      if(!data.bank||!data.question||opts.length<2) return {ok:false,error:"البنك والسؤال واختياران على الأقل مطلوبة"};
+      const rec={id:uid(),bank:data.bank,chapter:data.chapter||"",lesson:data.lesson||"",question:data.question,options:opts,answer:Math.min(+data.answer||0,opts.length-1),why:data.why||"",source:"يدوي"};
+      db.banks.push(rec); save(); return {ok:true,question:rec}; }
+    case "deleteBankQuestion": db.banks=db.banks.filter(x=>x.id!==data.id); save(); return {ok:true};
+    case "generateTest": { let pool=db.banks.filter(q=>(!data.bank||q.bank===data.bank)&&(!data.chapter||q.chapter===data.chapter));
+      if(!pool.length) return {ok:false,error:"لا أسئلة في البنك المختار — استوردي بنوك التحضير أولًا"};
+      pool=[...pool]; for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+      const chosen=pool.slice(0,Math.max(1,Math.min(+data.count||10,pool.length)));
+      const t={id:uid(),title:(data.title||"اختبار مولّد من بنك الأسئلة").trim(),class:data.class||"",date:data.date||today(),
+        questions:chosen.length,notes:data.notes||"",bank:data.bank||data.chapter||"كل البنوك",
+        snapshot:chosen.map(q=>({question:q.question,options:q.options,answer:q.answer,why:q.why,bank:q.bank}))};
+      db.tests.push(t); save(); return {ok:true,test:t}; }
+    case "recordParticipation": { const st=db.students.find(s=>s.id===data.studentId&&s.active!==false);
+      if(!st) return {ok:false,error:"الطالبة غير موجودة"};
+      const pts=data.points!==undefined?+data.points:(data.result==="صحيحة"?2:data.result==="شاركت"?1:0);
+      const rec={id:uid(),studentId:st.id,studentName:st.name,class:st.class,date:data.date||today(),
+        lesson:data.lesson||"",result:data.result||"شاركت",points:pts,note:data.note||""};
+      db.participation.push(rec); save(); return {ok:true,record:rec}; }
+    case "deleteParticipation": db.participation=db.participation.filter(x=>x.id!==data.id); save(); return {ok:true};
+    case "syncParticipation": { const cap=+data.cap||10; const sums={};
+      db.participation.forEach(r=>{sums[r.studentId]=(sums[r.studentId]||0)+(+r.points||0);});
+      const grades=db.students.filter(s=>s.active!==false&&sums[s.id]!==undefined).map(s=>{
+        const g=db.grades.find(x=>x.studentId===s.id)||{};
+        return {studentId:s.id,class:s.class,term:"الفصل الثاني",tests:g.tests||0,assignments:g.assignments||0,
+          participation:Math.min(cap,sums[s.id]),tasks:g.tasks||0}; });
+      const res=await localAction("saveGrades",{grades});
+      return {ok:true,synced:grades.length,cap,grades:res.grades}; }
     case "importNoor": { const unmatched=[],grades=[];
       for(const r of data.rows||[]){ const st=db.students.find(s=>s.active!==false&&s.name.trim()===(r.name||"").trim());
         if(!st){unmatched.push(r.name||"");continue;}
@@ -251,9 +287,10 @@ async function act(action,data={}){
   if (!out.ok && out.error) toast(out.error);
   return out;
 }
+function setState(out){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],banks:out.banks||[],participation:out.participation||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; }
 async function refresh(){
   const out=await act("bootstrap");
-  if (out.ok){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; }
+  if (out.ok) setState(out);
   render();
 }
 
@@ -278,14 +315,14 @@ async function doSetup(){
   if (pw.length<6) return toast("كلمة السر 6 أحرف على الأقل");
   if (pw!==pw2) return toast("كلمتا السر غير متطابقتين");
   const out=await act("setupPassword",{password:pw,setupCode:$("setupCode")?.value||""});
-  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); toast("أهلًا أستاذة زينب 🌿"); await refresh(); }
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); toast("أهلًا أستاذة زينب 🌿"); await refresh(); }
 }
 async function doLogin(){
   const out=await act("login",{password:$("pw").value});
-  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); await refresh(); }
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); await refresh(); }
   else if (out.setupNeeded) showLogin("",true,false);
 }
-async function doLogout(){ await act("logout"); token=""; sessionStorage.removeItem("zainab_token"); boot(); }
+async function doLogout(){ await act("logout"); token=""; sessionStorage.removeItem("zainab_token"); localStorage.removeItem("zainab_token_ls"); boot(); }
 async function useLocal(){ mode="local"; const st=await localAction("status"); showLogin("",st.setupNeeded,false); }
 async function boot(){
   $("app").innerHTML=`<div class="card">جارٍ الاتصال بالخادم الخاص…</div>`;
@@ -294,7 +331,7 @@ async function boot(){
     if (!st.ok || st.app!=="zainab-science" || !st.version) throw new Error("old");
     mode="server";
     if (st.setupNeeded) return showLogin("",true,st.setupCodeRequired);
-    if (token){ const out=await api("bootstrap"); if(out.ok){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; return render(); } }
+    if (token){ const out=await api("bootstrap"); if(out.ok){ setState(out); return render(); } }
     showLogin();
   }catch(e){
     mode="local";
@@ -305,7 +342,7 @@ async function boot(){
 
 
 /* ---------- الواجهة ---------- */
-const TABS=[["home","🏠 لوحة زينب"],["girls","👧 البنات"],["behavior","⭐ السلوك والمخالفات"],["grades","📊 رصد الدرجات"],
+const TABS=[["home","🏠 لوحة زينب"],["girls","👧 البنات"],["banks","🗂️ بنوك الأسئلة"],["wheel","🎡 العجلة والمشاركة"],["behavior","⭐ السلوك والمخالفات"],["grades","📊 رصد الدرجات"],
 ["assign","✍️ الواجبات"],["tests","📝 الاختبارات"],["prep","📖 التحضير"],["reports","🖨️ التقارير"],["noor","⬆️ استيراد نور"],["settings","⚙️ الإعدادات"]];
 function classOptions(selected,allLabel){
   return (allLabel?`<option value="">${allLabel}</option>`:"")+S.classes.map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
@@ -318,8 +355,9 @@ function behBadge(t){ return `<span class="badge ${t==="إيجابي"?"b-pos":t=
 function render(){
   $("nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")
     +`<button class="ghost" onclick="doLogout()">خروج</button>`;
-  const views={home:vHome,girls:vGirls,behavior:vBehavior,grades:vGrades,assign:vAssign,tests:vTests,prep:vPrep,reports:vReports,noor:vNoor,settings:vSettings};
+  const views={home:vHome,girls:vGirls,banks:vBanks,wheel:vWheel,behavior:vBehavior,grades:vGrades,assign:vAssign,tests:vTests,prep:vPrep,reports:vReports,noor:vNoor,settings:vSettings};
   $("app").innerHTML=(mode==="local"?`<div class="banner noprint">وضع محلي مؤقت على هذا الجهاز — بعد تحديث الخادم ارفعي البيانات من «الإعدادات».</div>`:"")+(views[tab]||vHome)();
+  if(tab==="wheel") drawWheel();
 }
 function vHome(){
   const pos=S.behavior.filter(b=>b.type==="إيجابي").length, vio=S.behavior.filter(b=>b.type==="مخالفة").length;
@@ -330,7 +368,9 @@ function vHome(){
     <div class="card"><div class="big">${pos}</div>سلوك إيجابي ⭐</div>
     <div class="card"><div class="big">${vio}</div>مخالفة مسجلة</div>
     <div class="card"><div class="big">${S.assignments.length}</div>واجبات</div>
-    <div class="card"><div class="big">${S.tests.length}</div>اختبارات وتقويمات</div></div>
+    <div class="card"><div class="big">${S.tests.length}</div>اختبارات وتقويمات</div>
+    <div class="card"><div class="big">${S.banks.length}</div>سؤال في البنوك<button class="small" onclick="tab='banks';render()">بنوك الأسئلة</button></div>
+    <div class="card"><div class="big">${S.participation.length}</div>مشاركة مسجلة 🎡<button class="small" onclick="tab='wheel';render()">العجلة والمشاركة</button></div></div>
   <div class="card"><h2>أهلًا أستاذة زينب الأحمدي 🌿</h2>
     <p>كل شغلك مع البنات في مكان واحد: أضيفي البنات من «البنات» أو استوردي أسماءهن من Excel، وسجّلي السلوك الإيجابي والسلبي والمخالفات من «السلوك والمخالفات»، وارصدي الدرجات واطبعي التقارير.</p>
     <div class="row"><button class="primary" onclick="tab='girls';render()">👧 إضافة بنات</button>
@@ -511,7 +551,21 @@ async function saveAssignment(){
 function deleteAssignment(id){ confirmBox("حذف واجب","حذف الواجب ده؟","حذف",async()=>{
   const out=await act("deleteAssignment",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
 function vTests(){
-  return `<div class="card"><h2>📝 الاختبارات والتقويمات</h2><div class="row">
+  return `<div class="card"><h2>🎲 توليد اختبار من بنوك الأسئلة</h2>
+  ${S.banks.length?`<div class="row">
+    <label>عنوان الاختبار<input id="genTitle" placeholder="مثال: تقويم الفصل السابع"></label>
+    <label>البنك<select id="genBank"><option value="">كل البنوك (${S.banks.length} سؤال)</option>
+      ${bankChapters().map(c=>`<option value="ch:${esc(c)}">${esc(c)} (${S.banks.filter(q=>q.chapter===c).length})</option>`).join("")}
+      ${bankNames().map(b=>`<option value="bk:${esc(b)}">${esc(b)} (${S.banks.filter(q=>q.bank===b).length})</option>`).join("")}</select></label>
+    <label>عدد الأسئلة<input id="genCount" type="number" min="1" max="100" value="10"></label>
+    <label>الفصل<select id="genClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
+    <label>التاريخ<input id="genDate" type="date" value="${today()}"></label>
+    <button class="primary" onclick="generateTest()">🎲 توليد الاختبار عشوائيًا</button></div>
+  <p class="muted">الأسئلة تُختار عشوائيًا دون تكرار داخل الاختبار، وتقدري تطبعيه بنسخة طالبة أو نسخة معلمة بالإجابات.</p>`
+  :`<p class="banner">استوردي بنوك التحضير أولًا من تبويب «بنوك الأسئلة» (130 سؤالًا) وبعدها ولّدي اختبارات منها.</p>
+    <button class="primary" onclick="tab='banks';render()">🗂️ الذهاب لبنوك الأسئلة</button>`}
+  </div>
+  <div class="card"><h2>📝 الاختبارات والتقويمات</h2><div class="row">
     <label>عنوان الاختبار<input id="tTitle" placeholder="مثال: تقويم الوحدة الأولى"></label>
     <label>الفصل<select id="tClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
     <label>التاريخ<input id="tDate" type="date" value="${today()}"></label>
@@ -519,9 +573,43 @@ function vTests(){
     <label>ملاحظات<input id="tNotes"></label>
     <button class="primary" onclick="saveTest()">➕ إضافة اختبار</button></div>
   ${S.tests.length?`<table><tr><th>الاختبار</th><th>الفصل</th><th>التاريخ</th><th>الأسئلة</th><th>ملاحظات</th><th></th></tr>
-  ${S.tests.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.class||"كل الفصول")}</td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td><td>${esc(t.notes||"")}</td>
-  <td><button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
+  ${S.tests.map(t=>`<tr><td>${esc(t.title)}${t.bank?`<br><span class="muted">${esc(t.bank)}</span>`:""}</td><td>${esc(t.class||"كل الفصول")}</td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td><td>${esc(t.notes||"")}</td>
+  <td>${(t.snapshot&&t.snapshot.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',false)">عرض/طباعة</button>
+  <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>`:""}
+  <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا اختبارات بعد.</p>`}</div>`;
+}
+async function generateTest(){
+  const sel=$("genBank").value;
+  const out=await act("generateTest",{title:$("genTitle").value||"اختبار مولّد من بنك الأسئلة",
+    bank:sel.startsWith("bk:")?sel.slice(3):"",chapter:sel.startsWith("ch:")?sel.slice(3):"",
+    count:+$("genCount").value||10,class:$("genClass").value,date:$("genDate").value});
+  if(out.ok){ toast(`تم توليد اختبار ${out.test.questions} سؤالًا ✅`); await refresh(); viewGeneratedTest(out.test.id,false); }
+}
+function viewGeneratedTest(id,withKey){
+  const t=S.tests.find(x=>String(x.id)===String(id));
+  if(!t||!t.snapshot?.length) return toast("لا أسئلة محفوظة لهذا الاختبار");
+  modal(`<div style="max-height:75vh;overflow:auto;text-align:right">
+  <h3>${esc(t.title)} ${withKey?"— نسخة المعلمة بالإجابات":"— نسخة الطالبة"}</h3>
+  <p class="muted">${esc(t.class||"كل الفصول")} · ${esc(t.date||"")} · ${t.snapshot.length} سؤال · الاسم: ....................</p>
+  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b><br>
+    ${q.options.map((o,j)=>`<span style="margin:2px" class="badge ${withKey&&j===+q.answer?"b-pos":""}">${"أبجد"[j]}. ${esc(o)}${withKey&&j===+q.answer?" ✓":""}</span>`).join("")}
+    ${withKey&&q.why?`<br><span class="muted">${esc(q.why)}</span>`:""}</p>`).join("")}
+  <div class="row noprint"><button class="primary" onclick="printGeneratedTest('${t.id}',${withKey})">🖨️ طباعة</button>
+  <button class="ghost" onclick="closeModal()">إغلاق</button></div></div>`);
+  $("modalBox").style.maxWidth="760px";
+}
+function printGeneratedTest(id,withKey){
+  const t=S.tests.find(x=>String(x.id)===String(id)); if(!t) return;
+  const w=window.open("","_blank");
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(t.title)}</title>
+  <style>body{font-family:Tahoma,Arial;margin:28px;line-height:1.9}h2{text-align:center}.opt{display:inline-block;margin:0 14px}</style></head><body>
+  <h2>${esc(t.title)}${withKey?" — بالإجابات":""}</h2>
+  <p>الاسم: ........................ &nbsp; الفصل: ${esc(t.class||"........")} &nbsp; التاريخ: ${esc(t.date||"")}</p><hr>
+  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b><br>
+    ${q.options.map((o,j)=>`<span class="opt">${"أبجد"[j]}. ${esc(o)}${withKey&&j===+q.answer?" ✓":""}</span>`).join("")}</p>`).join("")}
+  </body></html>`);
+  w.document.close(); w.focus(); w.print();
 }
 async function saveTest(){
   const out=await act("saveTest",{title:$("tTitle").value,class:$("tClass").value,date:$("tDate").value,questions:$("tQ").value,notes:$("tNotes").value});
@@ -534,7 +622,168 @@ function vPrep(){
   <p>تحضيرك الحالي محفوظ زي ما هو في صفحة التحضير الأصلية.</p>
   <div class="row"><a href="prep.html"><button class="primary">فتح تحضير Since3M</button></a>
   <button onclick="window.print()">🖨️ طباعة هذه الصفحة</button></div>
-  <p class="muted">ملحوظة: عجلة الأسماء في التحضير القديم كانت تقرأ ملف أسماء عامًا تم حذفه حمايةً لخصوصية البنات؛ الأسماء الآن في تبويب «البنات» داخل المنصة بعد الدخول بكلمة السر.</p></div>`;
+  <p class="muted">عجلة الأسماء في التحضير تقرأ الآن أسماء البنات من قاعدة المنصة نفسها (سجّلي الدخول هنا أولًا على نفس الجهاز)، ونتيجة اختيار الطالبة في التحضير تُسجَّل في جدول المشاركة. وفي المنصة عجلة كاملة في تبويب «🎡 العجلة والمشاركة».</p></div>`;
+}
+
+/* ----- بنوك الأسئلة من تقويم التحضير ----- */
+function bankNames(){ return [...new Set(S.banks.map(q=>q.bank))]; }
+function bankChapters(){ return [...new Set(S.banks.map(q=>q.chapter).filter(Boolean))]; }
+function vBanks(){
+  const list=S.banks.filter(q=>(!ui.bankChapter||q.chapter===ui.bankChapter)&&(!ui.bankSearch||q.question.includes(ui.bankSearch)));
+  const groups={}; list.forEach(q=>{(groups[q.bank]=groups[q.bank]||[]).push(q);});
+  return `<div class="card"><h2>🗂️ بنوك الأسئلة (${S.banks.length} سؤال)</h2>
+  <p>الأسئلة مستخرجة من أقسام «التقويم الختامي» في تحضير الدروس: 13 درسًا × 10 أسئلة اختيار من متعدد بإجاباتها وتعليلها. ولّدي منها اختبارات من تبويب «الاختبارات».</p>
+  <div class="row"><button class="primary" onclick="importPrepBanks()">⬇️ استيراد بنوك التحضير (130 سؤالًا)</button>
+  <button onclick="tab='tests';render()">📝 توليد اختبار من البنوك</button>
+  <label>الفصل<select onchange="ui.bankChapter=this.value;render()"><option value="">كل الفصول</option>
+    ${bankChapters().map(c=>`<option ${ui.bankChapter===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+  <label>بحث في السؤال<input value="${esc(ui.bankSearch)}" oninput="ui.bankSearch=this.value;render()" placeholder="جزء من السؤال"></label></div>
+  ${S.banks.length?"":`<p class="banner">لسه البنوك فاضية: اضغطي «استيراد بنوك التحضير» مرة واحدة وهتتملى بـ130 سؤالًا مرتبة بالفصول والدروس.</p>`}
+  </div>
+  <div class="card"><h3>إضافة سؤال يدويًا</h3><div class="row">
+    <label>البنك<input id="bkName" placeholder="مثال: الفصل 7 — مراجعة" list="bankList"><datalist id="bankList">${bankNames().map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label>
+    <label style="flex:1">السؤال<input id="bkQ" style="width:100%"></label></div>
+  <div class="row">${[0,1,2,3].map(i=>`<label>اختيار ${"أبجد"[i]}<input id="bkO${i}"></label>`).join("")}
+    <label>الإجابة الصحيحة<select id="bkA">${[0,1,2,3].map(i=>`<option value="${i}">${"أبجد"[i]}</option>`).join("")}</select></label>
+    <label>تعليل<input id="bkWhy"></label>
+    <button class="primary" onclick="addBankQuestion()">➕ إضافة السؤال</button></div></div>
+  ${Object.entries(groups).map(([bank,qs])=>`<div class="card"><h3>${esc(bank)} (${qs.length})</h3>
+    ${qs.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b>
+      <button class="small danger" onclick="deleteBankQuestion('${q.id}')">حذف</button><br>
+      ${(q.options||[]).map((o,j)=>`<span class="badge ${j===+q.answer?"b-pos":""}" style="margin:2px">${"أبجد"[j]}. ${esc(o)}${j===+q.answer?" ✓":""}</span>`).join("")}
+      ${q.why?`<br><span class="muted">${esc(q.why)}</span>`:""}</p>`).join("")}</div>`).join("")}`;
+}
+async function importPrepBanks(){
+  const out=await act("importBanks",{banks:PREP_BANKS});
+  if(out.ok){ toast(out.added?`تم استيراد ${out.added} سؤالًا من التحضير ✅`:"بنوك التحضير مستوردة أصلًا، لا جديد"); await refresh(); }
+}
+async function addBankQuestion(){
+  const out=await act("saveBankQuestion",{bank:$("bkName").value.trim(),question:$("bkQ").value.trim(),
+    options:[0,1,2,3].map(i=>$("bkO"+i).value),answer:+$("bkA").value,why:$("bkWhy").value});
+  if(out.ok){ toast("تمت إضافة السؤال ✅"); await refresh(); }
+}
+function deleteBankQuestion(id){ confirmBox("حذف سؤال","حذف السؤال ده من البنك؟","حذف",async()=>{
+  const out=await act("deleteBankQuestion",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+
+/* ----- العجلة الدوارة والمشاركة ----- */
+let wheelState={angle:0,spinning:false,winner:null,pool:[]};
+function wheelPicked(){ try{ return JSON.parse(localStorage.getItem("zainab_wheel_picked")||"{}"); }catch(e){ return {}; } }
+function wheelPool(){
+  const cls=ui.wheelClass||S.classes[0]; ui.wheelClass=cls;
+  const all=studentsOf(cls);
+  const noRep=$("wheelNoRep")?$("wheelNoRep").checked:true;
+  if(!noRep) return all;
+  const picked=(wheelPicked()[cls]||[]);
+  const left=all.filter(s=>!picked.includes(s.id));
+  return left.length?left:all;
+}
+function drawWheel(){
+  const cv=$("wheelCanvas"); if(!cv) return;
+  const pool=wheelPool(); wheelState.pool=pool;
+  const ctx=cv.getContext("2d"), W=cv.width, R=W/2-8, cx=W/2, cy=W/2;
+  const cols=["#0f766e","#f59e0b","#14b8a6","#ef6b4a","#7a5cd6","#3aa0e8","#d64c8a","#5bbf4a"];
+  ctx.clearRect(0,0,W,W);
+  if(!pool.length){ ctx.fillStyle="#cbd5e1"; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill();
+    ctx.fillStyle="#173b35"; ctx.font="700 20px Tahoma"; ctx.textAlign="center"; ctx.fillText("أضيفي بنات الفصل أولًا",cx,cy); return; }
+  const seg=2*Math.PI/pool.length;
+  pool.forEach((s,i)=>{
+    const a0=wheelState.angle+i*seg-Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,a0,a0+seg); ctx.closePath();
+    ctx.fillStyle=cols[i%cols.length]; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); const mid=a0+seg/2, left=Math.cos(mid)<0;
+    ctx.rotate(left?mid+Math.PI:mid); ctx.textAlign=left?"left":"right"; ctx.textBaseline="middle";
+    ctx.fillStyle="#fff"; ctx.font=`700 ${Math.max(11,Math.min(20,260/pool.length+8))}px Tahoma`;
+    const name=s.name.length>22?s.name.slice(0,22)+"…":s.name;
+    ctx.fillText(name,left?-(R-14):R-14,0); ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,34,0,7); ctx.fillStyle="#fff"; ctx.fill(); ctx.strokeStyle="#0f766e"; ctx.lineWidth=3; ctx.stroke();
+  const leftEl=$("wheelLeft");
+  if(leftEl){ const picked=(wheelPicked()[ui.wheelClass]||[]).length;
+    leftEl.textContent=`في العجلة الآن: ${pool.length} من ${studentsOf(ui.wheelClass).length} طالبة${picked?` — اختيرت ${picked} في هذه الدورة`:""}`; }
+}
+function spinWheel(){
+  if(wheelState.spinning) return;
+  const pool=wheelPool();
+  if(!pool.length) return toast("أضيفي بنات هذا الفصل أولًا من تبويب «البنات»");
+  wheelState.spinning=true; wheelState.winner=null;
+  const win=Math.floor(Math.random()*pool.length), seg=2*Math.PI/pool.length;
+  const base=-(win*seg+seg/2)+(Math.random()-.5)*seg*.6;
+  const start=wheelState.angle;
+  let target=base-2*Math.PI*Math.ceil((base-start)/(2*Math.PI)); target-=6*2*Math.PI;
+  const T=4200,t0=performance.now();
+  const step=t=>{ const k=Math.min(1,(t-t0)/T), e=1-Math.pow(1-k,4);
+    wheelState.angle=start+(target-start)*e; drawWheel();
+    if(k<1) requestAnimationFrame(step);
+    else{ wheelState.spinning=false; wheelState.winner=pool[win];
+      const cls=ui.wheelClass, picked=wheelPicked();
+      picked[cls]=picked[cls]||[];
+      if($("wheelNoRep")?.checked && !picked[cls].includes(pool[win].id)) picked[cls].push(pool[win].id);
+      if(picked[cls].length>=studentsOf(cls).length) picked[cls]=[];
+      localStorage.setItem("zainab_wheel_picked",JSON.stringify(picked));
+      render(); } };
+  requestAnimationFrame(step);
+}
+async function judgeWheel(result){
+  const w=wheelState.winner; if(!w) return toast("لفّي العجلة أولًا");
+  const out=await act("recordParticipation",{studentId:w.id,result,lesson:ui.wheelLesson||$("wheelLesson")?.value||"",date:today()});
+  if(out.ok){ toast(result==="صحيحة"?`أحسنتِ يا ${w.name}! +2 مشاركة ⭐`:result==="شاركت"?`مشاركة مسجلة لـ${w.name} +1`:`سُجلت محاولة ${w.name} — تحتاج مساعدة`);
+    wheelState.winner=null; await refresh(); }
+}
+function resetWheel(){ const picked=wheelPicked(); picked[ui.wheelClass]=[];
+  localStorage.setItem("zainab_wheel_picked",JSON.stringify(picked)); wheelState.winner=null; render(); toast("عادت كل طالبات الفصل للعجلة"); }
+function participationRows(cls){
+  return studentsOf(cls).map(s=>{
+    const rs=S.participation.filter(r=>String(r.studentId)===String(s.id));
+    return {s,picks:rs.length,correct:rs.filter(r=>r.result==="صحيحة").length,
+      points:rs.reduce((a,r)=>a+(+r.points||0),0)};
+  }).sort((a,b)=>b.points-a.points||b.picks-a.picks);
+}
+function vWheel(){
+  const cls=ui.wheelClass||S.classes[0]; ui.wheelClass=cls;
+  const rows=participationRows(cls);
+  const recent=[...S.participation].filter(r=>r.class===cls)
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,15);
+  return `<div class="card"><h2>🎡 العجلة الدوارة — أسماء البنات من قاعدة المنصة</h2>
+  <div class="row">
+    <label>الفصل<select onchange="ui.wheelClass=this.value;wheelState.winner=null;render()">${classOptions(cls)}</select></label>
+    <label>الدرس<input id="wheelLesson" value="${esc(ui.wheelLesson)}" oninput="ui.wheelLesson=this.value" placeholder="مثال: اتحاد الذرات"></label>
+    <label style="flex-direction:row;align-items:center"><input type="checkbox" id="wheelNoRep" checked onchange="drawWheel()"> دون تكرار حتى تختار الكل</label>
+    <button class="ghost" onclick="resetWheel()">إعادة كل البنات للعجلة</button></div>
+  <p class="muted" id="wheelLeft"></p>
+  <div style="text-align:center;position:relative">
+    <div style="font-size:28px;line-height:1">▼</div>
+    <canvas id="wheelCanvas" width="460" height="460" style="max-width:92vw;height:auto;cursor:pointer" onclick="spinWheel()"></canvas>
+    <p><button class="primary" style="font-size:19px;padding:12px 34px" onclick="spinWheel()">🎡 لفّي العجلة</button></p>
+    ${wheelState.winner?`<div class="banner" style="font-size:20px">الطالبة المختارة: <b>${esc(wheelState.winner.name)}</b>
+      <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="primary" onclick="judgeWheel('صحيحة')">✅ إجابة صحيحة (+2)</button>
+      <button onclick="judgeWheel('شاركت')">🙋 شاركت (+1)</button>
+      <button class="ghost" onclick="judgeWheel('تحتاج مساعدة')">تحتاج مساعدة (0)</button></div></div>`
+    :`<p class="muted">لفّي العجلة، وبعد إجابة الطالبة سجّلي النتيجة وهتتضاف لدرجات مشاركتها تلقائيًا.</p>`}
+  </div></div>
+  <div class="card"><h3>📋 جدول درجات المشاركة — ${esc(cls)}</h3>
+  <div class="row"><label>سقف درجة المشاركة عند الترحيل<input id="partCap" type="number" value="10" min="1"></label>
+  <button class="primary" onclick="syncParticipation()">ترحيل نقاط المشاركة إلى رصد الدرجات</button>
+  <button class="ghost" onclick="exportParticipation()">تصدير CSV</button>
+  <button class="ghost" onclick="tab='reports';ui.reportKind='participation';ui.reportClass='${esc(cls)}';render()">تقرير للطباعة</button></div>
+  ${rows.length?`<table><tr><th>الطالبة</th><th>مرات الاختيار</th><th>إجابات صحيحة</th><th>نقاط المشاركة</th><th>درجة المشاركة المرصودة</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.s.name)}</td><td>${r.picks}</td><td>${r.correct}</td><td><b>${r.points}</b></td><td>${esc(gradeOf(r.s.id).participation??"")}</td></tr>`).join("")}</table>`
+  :`<p class="muted">لا طالبات في هذا الفصل بعد.</p>`}
+  ${recent.length?`<h3>آخر المشاركات</h3><table><tr><th>التاريخ</th><th>الطالبة</th><th>الدرس</th><th>النتيجة</th><th>نقاط</th><th></th></tr>
+  ${recent.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.studentName)}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.result)}</td><td>${esc(r.points)}</td>
+  <td><button class="small danger" onclick="deleteParticipation('${r.id}')">حذف</button></td></tr>`).join("")}</table>`:""}
+  </div>`;
+}
+async function syncParticipation(){
+  const out=await act("syncParticipation",{cap:+$("partCap").value||10});
+  if(out.ok){ toast(`تم ترحيل مشاركة ${out.synced} طالبة إلى رصد الدرجات بسقف ${out.cap} ✅`); await refresh(); }
+}
+function deleteParticipation(id){ confirmBox("حذف مشاركة","حذف سجل المشاركة ده؟","حذف",async()=>{
+  const out=await act("deleteParticipation",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+function exportParticipation(){
+  downloadCSV("درجات-المشاركة.csv",[["الطالبة","الفصل","مرات الاختيار","إجابات صحيحة","نقاط المشاركة"],
+    ...participationRows(ui.wheelClass).map(r=>[r.s.name,r.s.class,r.picks,r.correct,r.points])]);
+  toast("تم تصدير درجات المشاركة");
 }
 /* ----- التقارير ----- */
 function vReports(){
@@ -552,6 +801,11 @@ function vReports(){
     <table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th><th>نقاط</th><th>ملاحظة</th></tr>
     ${list.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td><td>${esc(b.category)}</td><td>${esc(b.points)}</td><td>${esc(b.note||"")}</td></tr>`).join("")}</table>
     ${list.length?"":`<p class="muted">لا سجلات.</p>`}`;
+  } else if (kind==="participation"){
+    const rows=participationRows(cls);
+    body=`<h3>جدول درجات المشاركة ${esc(cls||"كل الفصول")} — من العجلة الدوارة</h3>
+    <table><tr><th>#</th><th>الطالبة</th><th>الفصل</th><th>مرات الاختيار</th><th>إجابات صحيحة</th><th>نقاط المشاركة</th><th>درجة المشاركة المرصودة</th></tr>
+    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.s.name)}</td><td>${esc(r.s.class)}</td><td>${r.picks}</td><td>${r.correct}</td><td><b>${r.points}</b></td><td>${esc(gradeOf(r.s.id).participation??"")}</td></tr>`).join("")}</table>`;
   } else if (kind==="summary"){
     body=`<h3>ملخص البنات: درجات وسلوك ${esc(cls||"كل الفصول")}</h3>
     <table><tr><th>الطالبة</th><th>الفصل</th><th>المجموع</th><th>إيجابي ⭐</th><th>سلبي</th><th>مخالفات</th><th>نقاط السلوك</th></tr>
@@ -563,7 +817,7 @@ function vReports(){
   return `<div class="card"><h2 class="noprint">🖨️ التقارير</h2>
   <div class="row noprint">
     <label>نوع التقرير<select onchange="ui.reportKind=this.value;render()">
-      ${[["grades","كشف درجات"],["behavior","سجل السلوك والمخالفات"],["violations","المخالفات فقط"],["summary","ملخص طالبة: درجات وسلوك"]]
+      ${[["grades","كشف درجات"],["participation","جدول درجات المشاركة"],["behavior","سجل السلوك والمخالفات"],["violations","المخالفات فقط"],["summary","ملخص طالبة: درجات وسلوك"]]
         .map(([v,l])=>`<option value="${v}" ${kind===v?"selected":""}>${l}</option>`).join("")}</select></label>
     <label>الفصل<select onchange="ui.reportClass=this.value;render()">${classOptions(cls,"كل الفصول")}</select></label>
     <button class="primary" onclick="window.print()">🖨️ طباعة التقرير</button>
@@ -618,7 +872,7 @@ async function changePassword(){
   if($("newPw").value.length<6) return toast("كلمة السر الجديدة 6 أحرف على الأقل");
   if($("newPw").value!==$("newPw2").value) return toast("كلمتا السر الجديدتان غير متطابقتين");
   const out=await act("changePassword",{current:$("curPw").value,password:$("newPw").value});
-  if(out.ok){ token=out.token||token; sessionStorage.setItem("zainab_token",token); toast("تم تغيير كلمة السر ✅"); render(); }
+  if(out.ok){ token=out.token||token; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); toast("تم تغيير كلمة السر ✅"); render(); }
 }
 async function saveClasses(){
   const classes=$("classesBox").value.split("\n").map(s=>s.trim()).filter(Boolean);
@@ -632,7 +886,9 @@ async function uploadLocal(){
   const out=await api("importAll",{
     students:(local.students||[]).filter(s=>s.active!==false),
     behavior:(local.behavior||[]).map(b=>({...b,studentName:b.studentName||byId[b.studentId]?.name||"",class:b.class||byId[b.studentId]?.class||""})),
-    grades:(local.grades||[]).map(g=>({...g,studentName:byId[g.studentId]?.name||"",class:g.class||byId[g.studentId]?.class||""}))
+    grades:(local.grades||[]).map(g=>({...g,studentName:byId[g.studentId]?.name||"",class:g.class||byId[g.studentId]?.class||""})),
+    banks:local.banks||[],
+    participation:(local.participation||[]).map(r=>({...r,studentName:r.studentName||byId[r.studentId]?.name||"",class:r.class||byId[r.studentId]?.class||""}))
   });
   if(out.ok){ toast(`تم الرفع: ${out.studentsAdded} طالبة جديدة، ${out.behaviorAdded} سجل سلوك، ${out.gradesSaved} درجة ✅`); await refresh(); }
   else toast(out.error||"تعذر الرفع");

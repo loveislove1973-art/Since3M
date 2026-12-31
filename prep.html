@@ -65,7 +65,7 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
  <div class="hbar"><div><h1>العلوم · الصف الثالث المتوسط</h1><p>الفصل الدراسي الثاني · تحضير تفاعلي لجميع دروس المقرر</p><p class="sline" style="color:#fff"></p></div>
  <div class="who2"><div class="dchip"><span class="ldate"></span></div><button class="chip" id="hName"><span class="ttl"></span>: <b class="tname" style="color:var(--yel)"></b></button><button class="chip" id="hSet">الإعدادات</button><button class="tbtn" id="hWheel">العجلة الدوارة</button><button class="chip" id="hCls">الفصول وأسماء الطالبات</button></div></div>
  <div id="units"></div>
- <p class="hfoot">أسماء الطالبات تُقرأ من ملف <b>students.js</b> الموجود بجانب هذا الملف، وتظهر في جميع الدروس.</p>
+ <p class="hfoot">أسماء الطالبات في العجلة تُقرأ من <b>قاعدة منصة الأستاذة زينب</b> (سجّلي الدخول في المنصة على نفس الجهاز أولًا)، ونتيجة اختيار الطالبة تُسجَّل في جدول المشاركة بالمنصة.</p>
 </div>
 <div id="app">
 <header>
@@ -315,7 +315,6 @@ table.t th{background:var(--blue);color:#fff}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="students.js"></script>
 <script>
 window.LESSONS=[];
 const A=(q,a)=>`<div class="ask" data-a="${a}">${q}</div>`;
@@ -1279,6 +1278,37 @@ if(!C.list.find(c=>c.id===C.cur))C.cur=C.list[0].id;
 const save=()=>store.set('sci7.classes',C);
 const cls=()=>C.list.find(c=>c.id===C.cur)||C.list[0];
 function drawCls(){const c=cls();$('#clsTxt').textContent=c?c.name:'—'}
+/* ---------- ربط العجلة بقاعدة المنصة: الأسماء والمشاركة ---------- */
+const PLATFORM_API="https://script.google.com/macros/s/AKfycbzsKOsjUHeUnUefmgzx9shZVkiwCmizoCSTtbPsn2jSZxOGz8Cev2227LpGeMlkFIw2/exec";
+let platformIds={}; // "الاسم|الفصل" -> studentId
+async function platformCall(action,data){
+ const token=localStorage.getItem('zainab_token_ls')||'';
+ if(!token) return null;
+ try{
+  const res=await fetch(PLATFORM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action,token,...(data||{})})});
+  return await res.json();
+ }catch(e){ return null; }
+}
+async function loadPlatformGirls(){
+ const out=await platformCall('bootstrap');
+ if(!out||!out.ok||!out.students||!out.students.length) return false;
+ const byClass={};
+ out.students.forEach(s=>{ (byClass[s.class]=byClass[s.class]||[]).push(s);
+  platformIds[s.name+'|'+s.class]=s.id; });
+ const old=Object.fromEntries((C.list||[]).map(c=>[c.name,c]));
+ C.list=Object.entries(byClass).map(([name,list],i)=>{
+  const o=old[name]||{}; const pts=Object.fromEntries((o.st||[]).map(s=>[s.n,s.p]));
+  const names=list.map(s=>s.name);
+  return {id:'p'+i,name,st:names.map(n=>({n,p:pts[n]||0})),
+   picked:(o.picked||[]).filter(n=>names.includes(n))}; });
+ if(!C.list.find(c=>c.id===C.cur)) C.cur=C.list[0].id;
+ save(); drawCls();
+ if(typeof drawTabs==='function') drawTabs();
+ if(typeof drawWheel==='function') drawWheel();
+ return true;
+}
+loadPlatformGirls();
 
 /* ---------- modals ---------- */
 function open(s){$(s).classList.add('on')}
@@ -1319,6 +1349,9 @@ function done(name){lastWin=name;$('#winner').textContent=name;tick(1300,.25);se
  const c=cls();if(C.noRep&&!c.picked.includes(name)){c.picked.push(name);save();$('#wLeft').textContent=`المتبقي في العجلة: ${c.st.length-c.picked.length} من ${c.st.length}`}
  if(cb)cb(name,null)}
 function judge(ok){const c=cls(),s=c.st.find(x=>x.n===lastWin);if(s&&ok){s.p++;save()}
+ const sid=platformIds[lastWin+'|'+c.name];
+ if(sid) platformCall('recordParticipation',{studentId:sid,result:ok?'صحيحة':'تحتاج مساعدة',
+  lesson:(typeof L!=='undefined'&&L)?L.title:'',date:new Date().toISOString().slice(0,10)});
  if(cb)cb(lastWin,ok);$('#judge').hidden=true;toast(ok?`أحسنتِ يا ${lastWin}! +1`:`لا بأس يا ${lastWin}، حاولي مرة أخرى`);
  if(cb){setTimeout(()=>close('#mWheel'),700)} drawWheel()}
 $('#jOk').onclick=()=>judge(true);$('#jBad').onclick=()=>judge(false);
@@ -1341,7 +1374,7 @@ function drawCM(){$('#cmList').innerHTML=C.list.map(c=>`<div class="card" data-i
  $$('#cmList [data-z]').forEach(b=>b.onclick=()=>{collect();const c=C.list.find(c=>c.id===b.closest('.card').dataset.id);c.st.forEach(s=>s.p=0);drawCM()})}
 function collect(){$$('#cmList .card').forEach(cd=>{const c=C.list.find(x=>x.id===cd.dataset.id);c.name=cd.querySelector('input').value.trim()||c.name;
  const names=cd.querySelector('textarea').value.split('\n').map(s=>s.trim()).filter(Boolean);const old=Object.fromEntries(c.st.map(s=>[s.n,s.p]));c.st=names.map(n=>({n,p:old[n]||0}));c.picked=c.picked.filter(n=>names.includes(n))})}
-function openCM(){$('#cmNote').innerHTML=fromFile?'الأسماء مقروءة الآن من ملف <b>students.js</b> وتظهر في جميع الدروس. للتعديل الدائم افتحي الملف بالمفكرة (Notepad) وعدّليه ثم احفظيه وأعيدي فتح الصفحة. أي تعديل هنا يبقى على هذا الجهاز فقط حتى يُعاد تحميل الملف.':'لم يُعثر على ملف <b>students.js</b> بجانب الصفحة، فالأسماء الآن محفوظة في هذا المتصفح فقط. اكتبي الأسماء هنا ثم اضغطي «نسخ الأسماء بصيغة ملف students.js» والصقيها في الملف لتعمل على كل الأجهزة.';$('#cmOut').style.display='none';drawCM();open('#mClasses')}
+function openCM(){$('#cmNote').innerHTML='الأسماء تُقرأ من <b>قاعدة المنصة</b> بعد تسجيل الدخول فيها على نفس الجهاز، وإضافة البنات وتعديلهن من تبويب «البنات» في المنصة. أي تعديل هنا يبقى على هذا الجهاز فقط ولا يغيّر قاعدة المنصة.';loadPlatformGirls();$('#cmOut').style.display='none';drawCM();open('#mClasses')}
 $('#wManage').onclick=openCM;$('#hCls').onclick=openCM;
 $('#cmCopy').onclick=()=>{collect();const t='window.STUDENTS = `\n'+C.list.map(c=>'# '+c.name+'\n'+c.st.map(s=>s.n).join('\n')).join('\n\n')+'\n`;\n';const o=$('#cmOut');o.value=t;o.style.display='block';o.select();try{navigator.clipboard.writeText(t).then(()=>toast('نُسخت الأسماء، الصقيها في ملف students.js'),()=>toast('حدّدي النص وانسخيه يدويًا'))}catch(e){toast('حدّدي النص وانسخيه يدويًا')}};
 $('#cmAdd').onclick=()=>{collect();const id='c'+Date.now();C.list.push({id,name:'فصل جديد',st:[],picked:[]});drawCM()};
