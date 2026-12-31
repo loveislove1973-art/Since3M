@@ -15,7 +15,7 @@ main{max-width:1120px;margin:auto;padding:16px}
 .big{font-size:32px;font-weight:800;color:#0f766e}
 table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:right;vertical-align:top}
 input,select,textarea{padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:15px;background:#fff}
-input[type=number]{width:82px}label{display:inline-flex;flex-direction:column;gap:4px;margin:4px 6px 4px 0;font-size:14px}
+input[type=number]{width:82px}input[type=file]{max-width:100%}button:disabled{opacity:.55;cursor:wait}#modal .box p{white-space:pre-line}label{display:inline-flex;flex-direction:column;gap:4px;margin:4px 6px 4px 0;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.muted{color:#64748b;font-size:14px}
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .b-pos{background:#dcfce7;color:#166534}.b-neg{background:#fef9c3;color:#854d0e}.b-vio{background:#fee2e2;color:#991b1b}
@@ -51,7 +51,7 @@ let token = sessionStorage.getItem("zainab_token") || localStorage.getItem("zain
 let tab = "home";
 let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],banks:[],participation:[],classes:DEFAULT_CLASSES.slice(),counts:null,bankMeta:[],bankTotal:0,recentBehavior:[],violationCounts:null};
 const sectionCache = new Map(); // كاش أقسام الجلسة: الرجوع لتبويب مفتوح قبل كده بلا شبكة
-let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي", bankChapter:"", bankSearch:"", wheelClass:"", wheelLesson:"", partClass:""};
+let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي", bankChapter:"", bankSearch:"", wheelClass:"", wheelLesson:"", partClass:"", importMsg:"", importBusy:false};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -59,9 +59,14 @@ function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="blo
 function modal(html){ $("modalBox").innerHTML=html; $("modal").style.display="flex"; }
 function closeModal(){ $("modal").style.display="none"; }
 function confirmBox(title, body, okLabel, onOk){
-  modal(`<h3 style="margin-top:0">${esc(title)}</h3><p>${esc(body)}</p>
-  <div class="row"><button class="danger" id="cfOk">${esc(okLabel)}</button><button class="ghost" onclick="closeModal()">إلغاء</button></div>`);
-  $("cfOk").onclick = () => { closeModal(); onOk(); };
+  modal(`<h3 style="margin-top:0">${esc(title)}</h3><p id="cfBody">${esc(body)}</p>
+  <div class="row"><button class="primary" id="cfOk">${esc(okLabel)}</button><button class="ghost" id="cfCancel" onclick="closeModal()">إلغاء</button></div>`);
+  $("cfOk").onclick = async () => {
+    const btn=$("cfOk"); if(btn.disabled) return;
+    btn.disabled=true; btn.textContent="جارٍ التنفيذ…"; const c=$("cfCancel"); if(c) c.disabled=true;
+    try{ await onOk(); closeModal(); }
+    catch(e){ toast(e.message||"حدث خطأ، حاولي مرة أخرى"); btn.disabled=false; btn.textContent=okLabel; if(c) c.disabled=false; }
+  };
 }
 async function sha256(text){
   if (crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -106,6 +111,7 @@ async function unzipEntries(buf){
     const start=e.localOff+30+nameLen+extraLen;
     const comp=u8.slice(start,start+e.compSize);
     if (e.method===0) return dec.decode(comp);
+    if (typeof DecompressionStream==="undefined") throw new Error("متصفح هذا الجهاز لا يقرأ Excel مباشرة: افتحي المنصة في Chrome أو ارفعي الملف بصيغة CSV");
     const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return await new Response(stream).text();
   }
@@ -143,18 +149,26 @@ async function parseXLSX(buf){
   }
   return rows;
 }
+function fileBuffer(file){
+  if (file.arrayBuffer) return file.arrayBuffer();
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error("تعذر قراءة الملف")); r.readAsArrayBuffer(file); });
+}
 async function readTableFile(file){
-  const name=file.name.toLowerCase();
-  if (name.endsWith(".xlsx")) return parseXLSX(await file.arrayBuffer());
+  const name=(file.name||"").toLowerCase();
+  const buf=await fileBuffer(file);
+  const head=new Uint8Array(buf.slice(0,4));
+  const isZip=head[0]===0x50&&head[1]===0x4b; // PK: xlsx حتى لو تغيّر اسم الملف أو امتداده
+  if (isZip || name.endsWith(".xlsx")) return parseXLSX(buf);
   if (name.endsWith(".xls")) throw new Error("صيغة .xls القديمة غير مدعومة: احفظي الملف بصيغة .xlsx أو CSV ثم ارفعيه");
-  return parseCSV(await file.text());
+  return parseCSV(new TextDecoder().decode(buf));
 }
 const HEADER_MAP = {name:["الاسم","اسم الطالبة","الطالبة","name","student"], class:["الفصل","الصف","الشعبة","class"],
   tests:["اختبارات","الاختبارات","tests"], assignments:["واجبات","الواجبات","assignments"],
   participation:["مشاركة","المشاركة","participation"], tasks:["مهام","المهام","tasks"], notes:["ملاحظات","notes"]};
 function tableToObjects(rows){
   if (!rows.length) return {objects:[], hasHeader:false};
-  const head=rows[0].map(h=>String(h).trim());
+  const normH=h=>String(h).replace(/^\uFEFF/,"").replace(/[ً-ٰٟـ]/g,"").replace(/\s+/g," ").trim();
+  const head=rows[0].map(normH);
   const idx={}; let matched=0;
   for (const [key,aliases] of Object.entries(HEADER_MAP)){
     const i=head.findIndex(h=>aliases.includes(h)); if (i>=0){ idx[key]=i; matched++; }
@@ -171,7 +185,8 @@ function downloadCSV(filename, rows){
 
 /* ---------- طبقة البيانات: خادم خاص أو وضع محلي مؤقت ---------- */
 async function api(action, data={}){
-  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),15000);
+  const slow=["importStudents","importBanks","importNoor","importAll"].includes(action);
+  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),slow?90000:30000);
   try{
     const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify({action,token,...data}),signal:ctrl.signal});
@@ -323,9 +338,15 @@ function localSection(db,data={}){
   return out;
 }
 async function act(action,data={}){
-  const out = mode==="local" ? await localAction(action,data) : await api(action,data);
-  if (!out.ok && out.error) toast(out.error);
-  return out;
+  try{
+    const out = mode==="local" ? await localAction(action,data) : await api(action,data);
+    if (!out.ok && out.error) toast(out.error);
+    return out;
+  }catch(e){
+    const msg=e&&e.name==="AbortError" ? "الخادم تأخر في الرد: انتظري قليلًا ثم افتحي تبويب البنات للتحقق قبل إعادة الاستيراد (المكرر يُتخطى تلقائيًا)"
+      : "تعذر الاتصال بالخادم: تحققي من الإنترنت وحاولي مرة أخرى";
+    toast(msg); return {ok:false,error:msg};
+  }
 }
 /* ---------- تحميل كسول: الصفحة المفتوحة فقط + كاش + ترقيم ---------- */
 function sectionParams(t){
@@ -483,11 +504,11 @@ function vGirls(){
   <h3>استيراد أسماء البنات من Excel</h3>
   <p class="muted">ملف Excel (.xlsx) أو CSV فيه عمود «الاسم» وعمود «الفصل» — أو الاسم في أول عمود والفصل في ثاني عمود. المكرر في نفس الفصل يُتخطى تلقائيًا.</p>
   <div class="row">
-    <label>ملف الأسماء<input type="file" id="gFile" accept=".xlsx,.csv,.txt"></label>
+    <label>ملف الأسماء<input type="file" id="gFile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" onchange="girlsFileChosen()"></label>
     <label>فصل افتراضي لو الملف بلا فصل<select id="gFileClass">${classOptions(ui.girlClass||S.classes[0])}</select></label>
-    <button onclick="importGirls()">⬆️ استيراد الأسماء</button>
+    <button type="button" class="primary" id="gImportBtn" onclick="importGirls()">⬆️ استيراد الأسماء</button>
     <button class="ghost" onclick="downloadGirlsTemplate()">تنزيل قالب Excel/CSV</button>
-  </div><div id="importResult"></div></div>
+  </div><p class="muted">بمجرد اختيار الملف هتقراه المنصة وتعرض عدد الأسماء للتأكيد قبل الحفظ.</p><div id="importResult">${ui.importMsg?`<div class="banner">${esc(ui.importMsg)}</div>`:""}</div></div>
   <div class="card"><div class="row">
     <label>عرض فصل<select onchange="ui.girlClass=this.value;render()">${classOptions(ui.girlClass,"كل الفصول")}</select></label>
     <label>بحث بالاسم<input value="${esc(ui.girlSearch)}" oninput="ui.girlSearch=this.value;renderGirlsTable()" placeholder="اكتبي جزءًا من الاسم"></label>
@@ -512,18 +533,46 @@ function deleteGirl(id){
   confirmBox("حذف طالبة",`حذف ${s?.name||""} من القائمة؟ سجلات سلوكها ودرجاتها القديمة تفضل محفوظة في التقارير.`,"حذف",async()=>{
     const out=await act("deleteStudent",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } });
 }
+function setImportMsg(msg){ ui.importMsg=msg; const el=$("importResult"); if(el) el.innerHTML=msg?`<div class="banner">${esc(msg)}</div>`:""; }
+function girlsFileChosen(){
+  const file=$("gFile")?.files?.[0];
+  if(!file) return;
+  setImportMsg(`تم اختيار الملف: ${file.name} — جارٍ قراءته…`);
+  importGirls();
+}
 async function importGirls(){
-  const file=$("gFile").files[0]; if(!file) return toast("اختاري ملف الأسماء أولًا");
+  if(ui.importBusy) return;
+  const input=$("gFile"), file=input?.files?.[0];
+  if(!file){ setImportMsg("اختاري ملف الأسماء أولًا من خانة «ملف الأسماء»."); return toast("اختاري ملف الأسماء أولًا"); }
+  ui.importBusy=true;
+  const btn=$("gImportBtn"); if(btn){ btn.disabled=true; btn.textContent="جارٍ قراءة الملف…"; }
   try{
+    setImportMsg(`جارٍ قراءة ${file.name}…`);
     const rows=await readTableFile(file);
     const {objects}=tableToObjects(rows);
-    const students=objects.map(o=>({name:(o.name||"").trim(),class:(o.class||"").trim()||$("gFileClass").value,notes:o.notes||""})).filter(o=>o.name);
-    if(!students.length) return toast("لم أجد أسماء في الملف");
-    const preview=students.slice(0,8).map(s=>`${s.name} — ${s.class}`).join("\n");
-    confirmBox("تأكيد الاستيراد",`وجدت ${students.length} اسمًا. أول أسماء:\n${preview}\n\nالمكرر في نفس الفصل هيتخطى.`,"استيراد",async()=>{
-      const out=await act("importStudents",{students,class:$("gFileClass").value});
-      if(out.ok){ toast(`تمت إضافة ${out.added} طالبة، وتخطي ${out.skipped} مكررة ✅`); await refresh(); } });
-  }catch(e){ toast(e.message||"تعذر قراءة الملف"); }
+    const fallback=$("gFileClass")?.value||S.classes[0];
+    const students=objects.map(o=>({name:String(o.name||"").replace(/\s+/g," ").trim(),
+      class:String(o.class||"").replace(/\s+/g," ").trim()||fallback,notes:o.notes||""})).filter(o=>o.name);
+    if(!students.length){ setImportMsg("لم أجد أسماء في الملف. تأكدي أن أول عمود اسمه «الاسم» وفيه أسماء البنات."); return toast("لم أجد أسماء في الملف"); }
+    const byClass={}; students.forEach(st=>byClass[st.class]=(byClass[st.class]||0)+1);
+    const summary=Object.entries(byClass).map(([c,n])=>`${c}: ${n}`).join(" • ");
+    const preview=students.slice(0,8).map(st=>`${st.name} — ${st.class}`).join("\n");
+    setImportMsg(`وجدت ${students.length} اسمًا في الملف (${summary}). أكّدي الاستيراد في النافذة الظاهرة.`);
+    confirmBox("تأكيد الاستيراد",`وجدت ${students.length} اسمًا.\n${summary}\n\nأول أسماء:\n${preview}\n\nالمكرر في نفس الفصل هيتخطى تلقائيًا.`,"استيراد الأسماء الآن",async()=>{
+      setImportMsg(`جارٍ رفع ${students.length} اسمًا إلى المنصة… لا تغلقي الصفحة.`);
+      const out=await act("importStudents",{students,class:fallback});
+      if(!out.ok){ setImportMsg(out.error||"تعذر الاستيراد، حاولي مرة أخرى."); return; }
+      const msg=`تمت إضافة ${out.added??0} طالبة، وتخطي ${out.skipped??0} مكررة ✅`;
+      setImportMsg(msg); toast(msg);
+      await refresh(); setImportMsg(msg);
+    });
+  }catch(e){
+    const msg=e.message||"تعذر قراءة الملف";
+    setImportMsg(msg); toast(msg);
+  }finally{
+    ui.importBusy=false;
+    const b=$("gImportBtn"); if(b){ b.disabled=false; b.textContent="⬆️ استيراد الأسماء"; }
+  }
 }
 function downloadGirlsTemplate(){ downloadCSV("قالب-أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],["مثال: اسم الطالبة",S.classes[0],""]]); }
 function exportGirls(){ downloadCSV("أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],...studentsOf(ui.girlClass).map(s=>[s.name,s.class,s.notes||""])]); toast("تم تصدير الأسماء"); }
@@ -927,7 +976,7 @@ function vNoor(){
   return `<div class="card"><h2>⬆️ استيراد درجات نور</h2>
   <p>صدّري كشف الدرجات من نور بصيغة Excel (.xlsx) أو CSV وارفعيه هنا. المنصة تطابق الأسماء مع بناتك وتبلغك بمن لم تتطابق. لا تُحفظ كلمة سر نور أبدًا ولا يوجد ربط مباشر بنور.</p>
   <p class="muted">الأعمدة المتوقعة: الاسم، اختبارات، واجبات، مشاركة، مهام.</p>
-  <div class="row"><label>ملف نور<input type="file" id="nFile" accept=".xlsx,.csv,.txt"></label>
+  <div class="row"><label>ملف نور<input type="file" id="nFile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain"></label>
   <button class="primary" onclick="importNoor()">استيراد ومطابقة</button>
   <button class="ghost" onclick="downloadCSV('قالب-استيراد-نور.csv',[['الاسم','اختبارات','واجبات','مشاركة','مهام']])">تنزيل القالب</button></div>
   <div id="noorResult"></div></div>`;
