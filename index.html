@@ -280,14 +280,13 @@ async function localAction(action,data={}){
       const rec={id:uid(),bank:data.bank,chapter:data.chapter||"",lesson:data.lesson||"",question:data.question,options:opts,answer:Math.min(+data.answer||0,opts.length-1),why:data.why||"",source:"يدوي"};
       db.banks.push(rec); save(); return {ok:true,question:rec}; }
     case "deleteBankQuestion": db.banks=db.banks.filter(x=>x.id!==data.id); save(); return {ok:true};
-    case "generateTest": { let pool=db.banks.filter(q=>(!data.bank||q.bank===data.bank)&&(!data.chapter||q.chapter===data.chapter));
-      if(!pool.length) return {ok:false,error:"لا أسئلة في البنك المختار — استوردي بنوك التحضير أولًا"};
-      pool=[...pool]; for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-      const chosen=pool.slice(0,Math.max(1,Math.min(+data.count||10,pool.length)));
+    case "generateTest": { const chosen=pickBySelections(db.banks,data);
+      if(chosen.error) return {ok:false,error:chosen.error};
+      if(!chosen.length) return {ok:false,error:"لا أسئلة في البنك المختار — استوردي بنوك التحضير أولًا"};
       const t={id:uid(),title:(data.title||"اختبار مولّد من بنك الأسئلة").trim(),class:data.class||"",date:data.date||today(),
-        questions:chosen.length,notes:data.notes||"",bank:data.bank||data.chapter||"كل البنوك",
+        questions:chosen.length,notes:data.notes||"",bank:selectionLabel(data),
         status:data.status||"draft",kind:data.kind||"test",duration:+data.duration||0,showResult:data.showResult!==false,
-        snapshot:chosen.map(q=>({question:q.question,options:q.options,answer:q.answer,why:q.why,bank:q.bank}))};
+        snapshot:chosen.map(q=>({question:q.question,options:q.options,answer:q.answer,why:q.why,bank:q.bank,chapter:q.chapter||"",lesson:q.lesson||""}))};
       db.tests.push(t); save(); return {ok:true,test:t}; }
     case "recordParticipation": { const st=db.students.find(s=>s.id===data.studentId&&s.active!==false);
       if(!st) return {ok:false,error:"الطالبة غير موجودة"};
@@ -359,11 +358,32 @@ async function localAction(action,data={}){
   }
   return {ok:false,error:"إجراء غير معروف"};
 }
+
+function shuffleArr(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pickBySelections(banks,data){
+  if(Array.isArray(data.questionIds)&&data.questionIds.length){
+    const byId={}; banks.forEach(q=>byId[String(q.id)]=q);
+    const chosen=data.questionIds.map(id=>byId[String(id)]).filter(Boolean);
+    if(chosen.length!==data.questionIds.length) return {error:"بعض الأسئلة المختارة لم تعد موجودة في البنك"};
+    return chosen; }
+  const sels=Array.isArray(data.selections)?data.selections.filter(x=>+x.count>0):[];
+  if(!sels.length){ const pool=banks.filter(q=>(!data.bank||q.bank===data.bank)&&(!data.chapter||q.chapter===data.chapter));
+    return shuffleArr(pool).slice(0,Math.max(1,Math.min(+data.count||10,pool.length))); }
+  const chosen=[],used=new Set();
+  for(const sel of sels){ const pool=banks.filter(q=>(!sel.bank||q.bank===sel.bank)&&(!sel.chapter||q.chapter===sel.chapter)&&(!sel.lesson||q.lesson===sel.lesson)&&!used.has(q.id));
+    const n=Math.floor(+sel.count||0);
+    if(n>pool.length) return {error:`درس «${sel.lesson||sel.bank||sel.chapter}» فيه ${pool.length} سؤال فقط، وطلبتِ ${n}`};
+    shuffleArr(pool).slice(0,n).forEach(q=>{used.add(q.id);chosen.push(q);}); }
+  return shuffleArr(chosen);
+}
+function selectionLabel(data){ if(Array.isArray(data.questionIds)&&data.questionIds.length) return `أسئلة مختارة يدويًا (${data.questionIds.length})`;
+  const sels=Array.isArray(data.selections)?data.selections.filter(x=>+x.count>0):[];
+  return sels.length?sels.map(x=>`${x.lesson||x.bank||x.chapter} (${x.count})`).join(" + "):(data.bank||data.chapter||"كل البنوك"); }
 function localSection(db,data={}){
   const sec=data.section||"home", cls=data.class||"";
   const students=db.students.filter(x=>x.active!==false&&(!cls||x.class===cls));
-  const metaMap={}; db.banks.forEach(q=>{const k=q.bank+"|"+(q.chapter||"");
-    metaMap[k]=metaMap[k]||{bank:q.bank,chapter:q.chapter||"",count:0}; metaMap[k].count++;});
+  const metaMap={}; db.banks.forEach(q=>{const k=q.bank+"|"+(q.chapter||"")+"|"+(q.lesson||"");
+    metaMap[k]=metaMap[k]||{bank:q.bank,chapter:q.chapter||"",lesson:q.lesson||"",count:0}; metaMap[k].count++;});
   const bankMeta=Object.values(metaMap);
   const out={ok:true,section:sec,classes:db.classes};
   const put=(key,list)=>{ const limit=Math.max(1,Math.min(200,+data.limit||100)), offset=Math.max(0,+data.offset||0);
@@ -1070,7 +1090,7 @@ function vAssign(){
   ${S.assignments.map(a=>`<tr><td><b>${esc(a.title)}</b>${a.notes?`<br><span class="muted">${esc(a.notes)}</span>`:""}</td>
   <td>${esc(a.class||"كل الفصول")}</td><td>${esc(a.due||"")}</td><td>${a.hasSnapshot?esc(a.questions):"كتابي"}</td>
   <td>${statusBadge(a.status)}</td>
-  <td><button class="small" onclick="previewAssignment('${a.id}')">👁 معاينة</button>
+  <td><button class="small primary" onclick="previewAssignment('${a.id}')">👁 معاينة الواجب</button>
   <button class="small primary" onclick="togglePublish('assignment','${a.id}','${a.status||"draft"}')">${a.status==="published"?"إخفاء":"نشر للبنات"}</button>
   <button class="small" onclick="viewItemResults('assignment','${a.id}')">النتائج/التسليمات</button>
   <button class="small danger" onclick="deleteAssignment('${a.id}')">حذف</button></td></tr>`).join("")}</table>`
@@ -1089,20 +1109,134 @@ async function generateAssignment(){
 }
 function deleteAssignment(id){ confirmBox("حذف واجب","حذف الواجب ده؟","حذف",async()=>{
   const out=await act("deleteAssignment",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
+function lessonMeta(){
+  const map={};
+  (S.bankMeta.length?S.bankMeta:S.banks).forEach(m=>{
+    const lesson=m.lesson||(m.bank||"").split("—").pop().replace(/^\s*الدرس\s*\d+\s*:\s*/,"").trim();
+    const k=(m.bank||"")+"|"+(m.chapter||"")+"|"+lesson;
+    map[k]=map[k]||{bank:m.bank||"",chapter:m.chapter||"",lesson,count:0};
+    map[k].count+=m.count||1; });
+  return Object.values(map);
+}
+function lessonPickerHtml(){
+  const lessons=lessonMeta(); const chapters=[...new Set(lessons.map(x=>x.chapter||"دروس أخرى"))];
+  return `<div class="card" style="background:#f7fbfb"><h3>اختيار الدروس وعدد الأسئلة من كل درس</h3>
+  <p class="muted">علّمي على درس أو أكثر من أي فصول، وحددي عدد الأسئلة من كل درس. لو ما علّمتيش على حاجة هيتولد من كل البنوك بعدد الأسئلة الإجمالي.</p>
+  <div class="row"><button type="button" class="small" onclick="selectAllLessons(true)">تحديد كل الدروس</button>
+  <button type="button" class="small ghost" onclick="selectAllLessons(false)">إلغاء التحديد</button>
+  <b id="genTotal">المحدد: 0 سؤال</b></div>
+  ${chapters.map(ch=>`<h4>${esc(ch)} <button type="button" class="small ghost" onclick="toggleChapterLessons(this)">تحديد/إلغاء الفصل</button></h4>
+    ${lessons.map((m,i)=>({m,i})).filter(x=>(x.m.chapter||"دروس أخرى")===ch).map(({m,i})=>`
+    <div class="row lesson-row" data-chapter="${esc(ch)}">
+      <label style="flex:2"><input type="checkbox" class="genLesson" data-i="${i}" onchange="updateGenTotal()"> ${esc(m.lesson)} <span class="muted">(${m.count} سؤال متاح)</span></label>
+      <label>عدد الأسئلة<input type="number" class="genLessonCount" data-i="${i}" min="1" max="${m.count}" value="${Math.min(5,m.count)}" onchange="updateGenTotal()" oninput="updateGenTotal()"></label>
+    </div>`).join("")}`).join("")}</div>`;
+}
+function updateGenTotal(){ let total=0;
+  document.querySelectorAll(".genLesson:checked").forEach(cb=>{ const inp=document.querySelector(`.genLessonCount[data-i="${cb.dataset.i}"]`);
+    total+=Math.max(0,+inp?.value||0); });
+  const el=$("genTotal"); if(el) el.textContent=total?`المحدد: ${total} سؤال`:"المحدد: 0 سؤال (هيتولد من كل البنوك)";
+  const gc=$("genCount"); if(gc&&total) gc.value=total; return total; }
+function selectAllLessons(on){ document.querySelectorAll(".genLesson").forEach(cb=>cb.checked=on); updateGenTotal(); }
+function toggleChapterLessons(btn){ const ch=btn.closest("h4")?.textContent||"";
+  const rows=[...document.querySelectorAll(".lesson-row")].filter(r=>ch.includes(r.dataset.chapter));
+  const boxes=rows.map(r=>r.querySelector(".genLesson")); const on=!boxes.every(b=>b.checked);
+  boxes.forEach(b=>b.checked=on); updateGenTotal(); }
+function collectSelections(){ const lessons=lessonMeta(); const out=[];
+  document.querySelectorAll(".genLesson:checked").forEach(cb=>{ const m=lessons[+cb.dataset.i]; if(!m)return;
+    const inp=document.querySelector(`.genLessonCount[data-i="${cb.dataset.i}"]`);
+    out.push({bank:m.bank,chapter:m.chapter,lesson:m.lesson,count:Math.max(1,+inp?.value||1)}); });
+  return out; }
+
+let pickedQuestions=new Map();
+function questionBrowserHtml(){
+  const chapters=bankChapters();
+  return `<div class="card" style="background:#fffaf0"><h3>🔎 تصفح الأسئلة واختيار أسئلة بعينها</h3>
+  <p class="muted">اختاري الفصل ثم الدرس، علّمي على الأسئلة اللي عاوزاها بالضبط، عايني المختار، وبعدها ابني الاختبار منها. الاختيار بيتحفظ وانتِ بتنقلي بين الدروس.</p>
+  <div class="row">
+    <label>الفصل<select id="pickChapter" onchange="pickChapterChanged()"><option value="">كل الفصول</option>
+      ${chapters.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select></label>
+    <label>الدرس<select id="pickLesson" onchange="renderPickList()"><option value="">كل دروس الفصل</option></select></label>
+    <label>بحث<input id="pickSearch" placeholder="جزء من السؤال" oninput="renderPickList()"></label>
+    <button type="button" class="small" onclick="loadPickQuestions()">عرض الأسئلة</button>
+  </div>
+  <div class="row"><b id="pickedCount">المختار يدويًا: ${pickedQuestions.size} سؤال</b>
+    <button type="button" class="small" onclick="selectVisiblePicked(true)">تحديد الظاهر</button>
+    <button type="button" class="small ghost" onclick="selectVisiblePicked(false)">إلغاء الظاهر</button>
+    <button type="button" class="small" onclick="previewSelected(false)">👁 معاينة المختار</button>
+    <button type="button" class="small" onclick="previewSelected(true)">معاينة المختار بالإجابات</button>
+    <button type="button" class="small ghost" onclick="clearPicked()">مسح الاختيار</button>
+    <button type="button" class="primary" onclick="buildPickedTest()">📝 بناء اختبار من المختار</button></div>
+  <div id="pickList"><p class="muted">دوسي «عرض الأسئلة» لتصفح البنوك حسب الفصل والدرس.</p></div></div>`;
+}
+function pickChapterChanged(){
+  const ch=$("pickChapter")?.value||"";
+  const lessons=lessonMeta().filter(m=>!ch||m.chapter===ch);
+  const sel=$("pickLesson"); if(sel) sel.innerHTML=`<option value="">كل دروس الفصل</option>`+
+    lessons.map(m=>`<option value="${esc(m.bank)}">${esc(m.lesson)} (${m.count})</option>`).join("");
+  loadPickQuestions();
+}
+async function loadPickQuestions(){
+  const ch=$("pickChapter")?.value||"";
+  const box=$("pickList"); if(box) box.innerHTML=`<p class="muted">جارٍ تحميل أسئلة ${esc(ch||"كل الفصول")}…</p>`;
+  const out=await fetchSectionPayload("banks",{section:"banks",chapter:ch});
+  if(out.ok){ S.banks=out.banks||[]; if(out.bankMeta)S.bankMeta=out.bankMeta; if(out.bankTotal!==undefined)S.bankTotal=out.bankTotal; }
+  renderPickList();
+}
+function visiblePickQuestions(){
+  const bank=$("pickLesson")?.value||"", q=($("pickSearch")?.value||"").trim();
+  return S.banks.filter(x=>(!bank||x.bank===bank)&&(!q||x.question.includes(q)));
+}
+function renderPickList(){
+  const box=$("pickList"); if(!box) return;
+  const list=visiblePickQuestions();
+  const groups={}; list.forEach(x=>{(groups[x.bank]=groups[x.bank]||[]).push(x);});
+  box.innerHTML=list.length?Object.entries(groups).map(([bank,qs])=>`<h4>${esc(bank)} (${qs.length})</h4>`+
+    qs.map((x,i)=>`<div style="border-bottom:1px solid #eee;padding:6px 0">
+      <label><input type="checkbox" class="pickQ" data-id="${esc(x.id)}" ${pickedQuestions.has(String(x.id))?"checked":""} onchange="togglePick(this)"> <b>${i+1}. ${esc(x.question)}</b></label><br>
+      ${(x.options||[]).map((o,j)=>`<span class="badge ${j===+x.answer?"b-pos":""}" style="margin:2px">${"أبجد"[j]}. ${esc(o)}${j===+x.answer?" ✓":""}</span>`).join("")}
+      ${x.why?`<br><span class="muted">${esc(x.why)}</span>`:""}</div>`).join("")).join("")
+    :`<p class="muted">لا أسئلة مطابقة. جرّبي فصلًا أو درسًا آخر، أو دوسي «عرض الأسئلة».</p>`;
+  updatePickedCount();
+}
+function togglePick(cb){ const q=S.banks.find(x=>String(x.id)===String(cb.dataset.id)); if(!q)return;
+  if(cb.checked) pickedQuestions.set(String(q.id),q); else pickedQuestions.delete(String(q.id)); updatePickedCount(); }
+function updatePickedCount(){ const el=$("pickedCount"); if(el)el.textContent=`المختار يدويًا: ${pickedQuestions.size} سؤال`; }
+function selectVisiblePicked(on){ visiblePickQuestions().forEach(q=>{ if(on)pickedQuestions.set(String(q.id),q); else pickedQuestions.delete(String(q.id)); }); renderPickList(); }
+function clearPicked(){ pickedQuestions.clear(); renderPickList(); }
+function previewSelected(withKey){
+  const list=[...pickedQuestions.values()];
+  if(!list.length) return toast("لسه ما اخترتيش أسئلة");
+  modal(`<div style="max-height:75vh;overflow:auto"><h3>👁 معاينة الأسئلة المختارة (${list.length})${withKey?" — بالإجابات":""}</h3>
+  ${list.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b><br><span class="muted">${esc(q.chapter||"")} — ${esc(q.lesson||q.bank||"")}</span><br>
+    ${(q.options||[]).map((o,j)=>`<span class="badge ${withKey&&j===+q.answer?"b-pos":""}" style="margin:2px">${"أبجد"[j]}. ${esc(o)}${withKey&&j===+q.answer?" ✓":""}</span>`).join("")}
+    ${withKey&&q.why?`<br><span class="muted">${esc(q.why)}</span>`:""}</p>`).join("")}
+  <div class="row"><button class="primary" onclick="closeModal();buildPickedTest()">📝 بناء اختبار من المختار</button>
+  <button class="ghost" onclick="closeModal()">إغلاق</button></div></div>`);
+  $("modalBox").style.maxWidth="760px";
+}
+async function buildPickedTest(){
+  if(!pickedQuestions.size) return toast("اختاري سؤالًا واحدًا على الأقل");
+  const out=await act("generateTest",{title:$("genTitle")?.value||"اختبار من أسئلة مختارة",
+    questionIds:[...pickedQuestions.keys()],count:pickedQuestions.size,
+    class:$("genClass")?.value||"",date:$("genDate")?.value||today(),duration:+$("genDuration")?.value||0,status:$("genStatus")?.value||"draft"});
+  if(out.ok){ toast(`اتبنّى اختبار من ${out.test.questions} سؤال مختار ✅`); const snap=out.test.snapshot;
+    await refresh(); const t=S.tests.find(x=>String(x.id)===String(out.test.id)); if(t){t.snapshot=snap;t.hasSnapshot=true;}
+    viewGeneratedTest(out.test.id,false); }
+}
 function vTests(){
   return `<div class="card"><h2>🎲 توليد اختبار من بنوك الأسئلة</h2>
   ${S.bankTotal?`<div class="row">
     <label>عنوان الاختبار<input id="genTitle" placeholder="مثال: تقويم الفصل السابع"></label>
-    <label>البنك<select id="genBank"><option value="">كل البنوك (${S.bankTotal} سؤال)</option>
-      ${bankChapters().map(c=>`<option value="ch:${esc(c)}">${esc(c)} (${bankCount("chapter",c)})</option>`).join("")}
-      ${bankNames().map(b=>`<option value="bk:${esc(b)}">${esc(b)} (${bankCount("bank",b)})</option>`).join("")}</select></label>
-    <label>عدد الأسئلة<input id="genCount" type="number" min="1" max="100" value="10"></label>
+    <label>عدد الأسئلة الإجمالي<input id="genCount" type="number" min="1" max="200" value="10"></label>
     <label>الفصل<select id="genClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
     <label>التاريخ<input id="genDate" type="date" value="${today()}"></label>
     <label>المدة بالدقائق<input id="genDuration" type="number" min="0" value="20"></label>
     <label>النشر<select id="genStatus"><option value="published">منشور للبنات</option><option value="draft">مسودة</option></select></label>
     <button class="primary" onclick="generateTest()">🎲 توليد الاختبار عشوائيًا</button></div>
-  <p class="muted">الأسئلة تُختار عشوائيًا دون تكرار. المنشور بيظهر للبنات يحلّوه في صفحتهن ويتصحح تلقائيًا، وتقدري كمان تطبعيه.</p>`
+  ${lessonPickerHtml()}
+  ${questionBrowserHtml()}
+  <p class="muted">الأسئلة تُختار عشوائيًا دون تكرار، وبنفس العدد اللي حددتيه من كل درس. المنشور بيظهر للبنات يحلّوه في صفحتهن ويتصحح تلقائيًا، وتقدري كمان تطبعيه من «معاينة الاختبار».</p>`
   :`<p class="banner">استوردي بنوك التحضير أولًا من تبويب «بنوك الأسئلة» (130 سؤالًا) وبعدها ولّدي اختبارات منها.</p>
     <button class="primary" onclick="goTab('banks')">🗂️ الذهاب لبنوك الأسئلة</button>`}
   </div>
@@ -1118,27 +1252,32 @@ function vTests(){
   ${S.tests.length?`<table><tr><th>الاختبار</th><th>الفصل</th><th>التاريخ</th><th>الأسئلة</th><th>الحالة</th><th>إجراءات</th></tr>
   ${S.tests.map(t=>`<tr><td><b>${esc(t.title)}</b>${t.bank?`<br><span class="muted">${esc(t.bank)}</span>`:""}</td><td>${esc(t.class||"كل الفصول")}</td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td>
   <td>${statusBadge(t.status)}</td>
-  <td>${(t.hasSnapshot||t.snapshot?.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة/طباعة</button>
-  <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>`:""}
+  <td><button class="small primary" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة الاختبار</button>
+  ${(t.hasSnapshot||t.snapshot?.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',true)">معاينة بالإجابات</button>`:""}
   <button class="small primary" onclick="togglePublish('test','${t.id}','${t.status||"draft"}')">${t.status==="published"?"إخفاء":"نشر للبنات"}</button>
   <button class="small" onclick="viewItemResults('test','${t.id}')">النتائج</button>
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا اختبارات بعد.</p>`}</div>`;
 }
 async function generateTest(){
-  const sel=$("genBank").value;
+  const selections=collectSelections();
+  const total=selections.reduce((a,x)=>a+x.count,0);
   const out=await act("generateTest",{title:$("genTitle").value||"اختبار مولّد من بنك الأسئلة",
-    bank:sel.startsWith("bk:")?sel.slice(3):"",chapter:sel.startsWith("ch:")?sel.slice(3):"",
-    count:+$("genCount").value||10,class:$("genClass").value,date:$("genDate").value,duration:+$("genDuration").value||0,status:$("genStatus").value});
+    selections,count:total||+$("genCount").value||10,class:$("genClass").value,date:$("genDate").value,duration:+$("genDuration").value||0,status:$("genStatus").value});
   if(out.ok){ toast(`تم توليد اختبار ${out.test.questions} سؤالًا ✅`); const snap=out.test.snapshot;
     await refresh(); const t=S.tests.find(x=>String(x.id)===String(out.test.id)); if(t){ t.snapshot=snap; t.hasSnapshot=true; }
     viewGeneratedTest(out.test.id,false); }
 }
 async function viewGeneratedTest(id,withKey){
   let t=S.tests.find(x=>String(x.id)===String(id));
-  if(t&&!t.snapshot?.length&&t.hasSnapshot){ const out=await act("testDetail",{id});
-    if(out.ok){ t.snapshot=out.test.snapshot; } }
-  if(!t||!t.snapshot?.length) return toast("لا أسئلة محفوظة لهذا الاختبار");
+  if(t&&!t.snapshot?.length){ const out=await act("testDetail",{id});
+    if(out.ok&&out.test){ t={...t,...out.test}; const i=S.tests.findIndex(x=>String(x.id)===String(id)); if(i>=0)S.tests[i]=t; } }
+  if(!t) return toast("الاختبار غير موجود");
+  if(!t.snapshot?.length){ modal(`<div><h3>👁 معاينة الاختبار: ${esc(t.title)}</h3>
+    <p class="muted">${esc(t.class||"كل الفصول")} · ${esc(t.date||"")} · ${esc(t.questions||0)} سؤال · ${statusBadge(t.status)}</p>
+    ${t.notes?`<p class="banner">${esc(t.notes)}</p>`:""}
+    <p class="banner">ده اختبار يدوي مضاف بعدد الأسئلة فقط، من غير أسئلة إلكترونية محفوظة، فمفيش أسئلة تتعاين أو تتحل في صفحة الطالبة. عشان البنات يحلّوه إلكترونيًا ولّدي اختبارًا من بنوك الأسئلة فوق وانشريه.</p>
+    <p><button class="ghost" onclick="closeModal()">إغلاق</button></p></div>`); return; }
   modal(`<div style="max-height:75vh;overflow:auto;text-align:right">
   <h3>${esc(t.title)} ${withKey?"— نسخة المعلمة بالإجابات":"— نسخة الطالبة"}</h3>
   <p class="muted">${esc(t.class||"كل الفصول")} · ${esc(t.date||"")} · ${t.snapshot.length} سؤال · الاسم: ....................</p>
@@ -1186,8 +1325,8 @@ function vNafs(){
   ${S.tests.length?`<table><tr><th>التدريب</th><th>التاريخ</th><th>الأسئلة</th><th>المدة</th><th>سلّمت</th><th>الحالة</th><th>إجراءات</th></tr>
   ${S.tests.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td>
   <td>${t.duration?esc(t.duration)+" دقيقة":"—"}</td><td>${esc(S.resultCounts?.[t.id]||0)} طالبة</td><td>${statusBadge(t.status)}</td>
-  <td><button class="small" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة/طباعة</button>
-  <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>
+  <td><button class="small primary" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة التدريب</button>
+  <button class="small" onclick="viewGeneratedTest('${t.id}',true)">معاينة بالإجابات</button>
   <button class="small primary" onclick="togglePublish('test','${t.id}','${t.status||"draft"}')">${t.status==="published"?"إخفاء":"نشر للبنات"}</button>
   <button class="small" onclick="viewItemResults('test','${t.id}')">النتائج</button>
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
