@@ -189,8 +189,9 @@ async function api(action, data={}){
   const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),slow?90000:30000);
   try{
     const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action,token,...data}),signal:ctrl.signal});
-    const out=await res.json();
+      body:JSON.stringify({action,token,...data}),signal:ctrl.signal,redirect:"follow",cache:"no-store"});
+    const txt=await res.text();
+    let out; try{ out=JSON.parse(txt); }catch(e){ throw new Error("bad-json:"+res.status); }
     if (!out.ok && out.auth===false){ token=""; sessionStorage.removeItem("zainab_token"); showLogin("انتهت الجلسة، سجّلي الدخول من جديد"); }
     return out;
   } finally { clearTimeout(timer); }
@@ -430,8 +431,11 @@ async function useLocal(){ mode="local"; const st=await localAction("status"); s
 async function boot(){
   $("app").innerHTML=`<div class="card">جارٍ الاتصال بالخادم الخاص…</div>`;
   try{
-    const st=await api("status");
-    if (!st.ok || st.app!=="zainab-science" || !st.version) throw new Error("old");
+    let st;
+    // الخادم المنشور قد يسمّي نفسه app أو service — نقبل الاسمين، وإعادة محاولة واحدة لبطء بدء Apps Script
+    for(let i=0;i<2;i++){ try{ st=await api("status"); break; }catch(e){ if(i===1) throw e; await new Promise(r=>setTimeout(r,1200)); } }
+    const who=st.app||st.service||"";
+    if (!st.ok || !["zainab-science","zainab-platform"].includes(who) || !st.version || typeof st.setupNeeded!=="boolean") throw new Error("old:"+who);
     mode="server";
     if (st.setupNeeded) return showLogin("",true,st.setupCodeRequired);
     if (token){ const out=await api("section",{section:"home"}); if(out.ok){ sectionCache.set(sectionKey("home",{section:"home"}),out); applySection(out); tab="home"; return render(); } }
