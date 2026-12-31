@@ -49,7 +49,8 @@ const PREP_BANKS = [{"bank": "الفصل 7: البناء الذري والروا
 let mode = "loading"; // server | local
 let token = sessionStorage.getItem("zainab_token") || localStorage.getItem("zainab_token_ls") || "";
 let tab = "home";
-let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],banks:[],participation:[],classes:DEFAULT_CLASSES.slice()};
+let S = {students:[],grades:[],assignments:[],tests:[],behavior:[],banks:[],participation:[],classes:DEFAULT_CLASSES.slice(),counts:null,bankMeta:[],bankTotal:0,recentBehavior:[],violationCounts:null};
+const sectionCache = new Map(); // كاش أقسام الجلسة: الرجوع لتبويب مفتوح قبل كده بلا شبكة
 let ui = {girlClass:"", girlSearch:"", behClass:"", behType:"", behSearch:"", gradeClass:"", reportKind:"grades", reportClass:"", editStudentId:"", behStudentId:"", behKind:"إيجابي", bankChapter:"", bankSearch:"", wheelClass:"", wheelLesson:"", partClass:""};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -198,14 +199,17 @@ async function localAction(action,data={}){
     case "status": return {ok:true,setupNeeded:!db.passHash,setupCodeRequired:false,local:true};
     case "setupPassword": if(db.passHash) return {ok:false,error:"كلمة السر موجودة أصلًا"};
       if(!data.password||data.password.length<6) return {ok:false,error:"كلمة السر 6 أحرف على الأقل"};
-      db.passHash=await sha256(data.password); save(); return {ok:true,token:"local"};
+      db.passHash=await sha256(data.password); save(); return {ok:true,token:"local",home:localSection(db,{section:"home"})};
     case "login": if(!db.passHash) return {ok:false,setupNeeded:true};
-      return (await sha256(data.password||""))===db.passHash ? {ok:true,token:"local"} : {ok:false,error:"كلمة السر غير صحيحة"};
+      return (await sha256(data.password||""))===db.passHash ? {ok:true,token:"local",home:localSection(db,{section:"home"})} : {ok:false,error:"كلمة السر غير صحيحة"};
     case "changePassword": if((await sha256(data.current||""))!==db.passHash) return {ok:false,error:"كلمة السر الحالية غير صحيحة"};
       if(!data.password||data.password.length<6) return {ok:false,error:"كلمة السر الجديدة 6 أحرف على الأقل"};
       db.passHash=await sha256(data.password); save(); return {ok:true,token:"local"};
     case "logout": return {ok:true};
     case "bootstrap": return {ok:true,students:db.students.filter(s=>s.active!==false),grades:db.grades,assignments:db.assignments,tests:db.tests,behavior:db.behavior,banks:db.banks,participation:db.participation,classes:db.classes};
+    case "section": return localSection(db,data);
+    case "testDetail": { const t=db.tests.find(x=>String(x.id)===String(data.id));
+      return t?{ok:true,test:t}:{ok:false,error:"الاختبار غير موجود"}; }
     case "saveStudent": { const name=(data.name||"").trim(), cls=(data.class||"").trim();
       if(!name||!cls) return {ok:false,error:"الاسم والفصل مطلوبان"};
       if(db.students.some(s=>s.active!==false&&s.name.trim()===name&&s.class===cls&&s.id!==data.id)) return {ok:false,error:"هذه الطالبة موجودة أصلًا في نفس الفصل"};
@@ -224,7 +228,7 @@ async function localAction(action,data={}){
         rec.total=rec.tests+rec.assignments+rec.participation+rec.tasks;
         const i=db.grades.findIndex(x=>x.studentId===rec.studentId&&x.term===rec.term);
         if(i>=0) db.grades[i]=rec; else db.grades.push(rec); }
-      save(); return {ok:true,saved:(data.grades||[]).length,grades:db.grades};
+      save(); return {ok:true,saved:(data.grades||[]).length};
     case "saveAssignment": { if(!(data.title||"").trim()) return {ok:false,error:"عنوان الواجب مطلوب"};
       let a=db.assignments.find(x=>x.id===data.id);
       if(a) Object.assign(a,data); else { a={id:uid(),...data}; db.assignments.push(a); } save(); return {ok:true,assignment:a}; }
@@ -271,28 +275,104 @@ async function localAction(action,data={}){
         const g=db.grades.find(x=>x.studentId===s.id)||{};
         return {studentId:s.id,class:s.class,term:"الفصل الثاني",tests:g.tests||0,assignments:g.assignments||0,
           participation:Math.min(cap,sums[s.id]),tasks:g.tasks||0}; });
-      const res=await localAction("saveGrades",{grades});
-      return {ok:true,synced:grades.length,cap,grades:res.grades}; }
+      await localAction("saveGrades",{grades});
+      return {ok:true,synced:grades.length,cap}; }
     case "importNoor": { const unmatched=[],grades=[];
       for(const r of data.rows||[]){ const st=db.students.find(s=>s.active!==false&&s.name.trim()===(r.name||"").trim());
         if(!st){unmatched.push(r.name||"");continue;}
         grades.push({studentId:st.id,class:st.class,term:data.term,tests:r.tests,assignments:r.assignments,participation:r.participation,tasks:r.tasks}); }
-      const res=await localAction("saveGrades",{grades});
-      return {ok:true,imported:grades.length,unmatched,grades:res.grades}; }
+      await localAction("saveGrades",{grades});
+      return {ok:true,imported:grades.length,unmatched}; }
   }
   return {ok:false,error:"إجراء غير معروف"};
+}
+function localSection(db,data={}){
+  const sec=data.section||"home", cls=data.class||"";
+  const students=db.students.filter(x=>x.active!==false&&(!cls||x.class===cls));
+  const metaMap={}; db.banks.forEach(q=>{const k=q.bank+"|"+(q.chapter||"");
+    metaMap[k]=metaMap[k]||{bank:q.bank,chapter:q.chapter||"",count:0}; metaMap[k].count++;});
+  const bankMeta=Object.values(metaMap);
+  const out={ok:true,section:sec,classes:db.classes};
+  const put=(key,list)=>{ const limit=Math.max(1,Math.min(200,+data.limit||100)), offset=Math.max(0,+data.offset||0);
+    out[key]=list.slice(offset,offset+limit); out.page={key,total:list.length,offset,limit,hasMore:offset+limit<list.length}; };
+  if(sec==="home"){ out.counts={students:db.students.filter(x=>x.active!==false).length,classes:db.classes.length,
+      positive:db.behavior.filter(b=>b.type==="إيجابي").length,violations:db.behavior.filter(b=>b.type==="مخالفة").length,
+      assignments:db.assignments.length,tests:db.tests.length,banks:db.banks.length,participation:db.participation.length};
+    out.recentBehavior=[...db.behavior].slice(-5).reverse(); }
+  else if(sec==="girls"){ out.counts={students:db.students.filter(x=>x.active!==false).length}; put("students",students); }
+  else if(sec==="banks"){ out.bankMeta=bankMeta; out.bankTotal=db.banks.length;
+    put("banks",db.banks.filter(q=>!data.chapter||q.chapter===data.chapter)); }
+  else if(sec==="wheel"){ out.students=students; out.grades=db.grades.filter(g=>!cls||g.class===cls);
+    put("participation",db.participation.filter(r=>!cls||r.class===cls)); }
+  else if(sec==="behavior"){ out.students=students; const counts={};
+    db.behavior.forEach(b=>{ if(b.type==="مخالفة") counts[b.studentName]=(counts[b.studentName]||0)+1; });
+    out.violationCounts=counts; put("behavior",db.behavior.filter(b=>!cls||b.class===cls)); }
+  else if(sec==="grades"){ out.students=students; put("grades",db.grades.filter(g=>!cls||g.class===cls)); }
+  else if(sec==="assign") put("assignments",db.assignments);
+  else if(sec==="tests"){ out.bankMeta=bankMeta; out.bankTotal=db.banks.length;
+    put("tests",db.tests.map(t=>({...t,snapshot:undefined,hasSnapshot:!!(t.snapshot&&t.snapshot.length)}))); }
+  else if(sec==="reports"){ const kind=data.kind||"grades";
+    if(kind==="behavior"||kind==="violations")
+      put("behavior",db.behavior.filter(b=>(!cls||b.class===cls)&&(kind==="behavior"||b.type==="مخالفة")));
+    else { out.students=students; out.grades=db.grades.filter(g=>!cls||g.class===cls);
+      if(kind==="participation") put("participation",db.participation.filter(r=>!cls||r.class===cls));
+      else if(kind==="summary") put("behavior",db.behavior.filter(b=>!cls||b.class===cls));
+      else put("students",students); } }
+  else if(["prep","noor","settings"].includes(sec)){}
+  else return {ok:false,error:"قسم غير معروف: "+sec};
+  return out;
 }
 async function act(action,data={}){
   const out = mode==="local" ? await localAction(action,data) : await api(action,data);
   if (!out.ok && out.error) toast(out.error);
   return out;
 }
-function setState(out){ S={students:out.students||[],grades:out.grades||[],assignments:out.assignments||[],tests:out.tests||[],behavior:out.behavior||[],banks:out.banks||[],participation:out.participation||[],classes:out.classes?.length?out.classes:DEFAULT_CLASSES.slice()}; }
-async function refresh(){
-  const out=await act("bootstrap");
-  if (out.ok) setState(out);
-  render();
+/* ---------- تحميل كسول: الصفحة المفتوحة فقط + كاش + ترقيم ---------- */
+function sectionParams(t){
+  const base={section:t};
+  if(t==="behavior") base.class=ui.behClass||"";
+  if(t==="grades") base.class=ui.gradeClass||S.classes[0]||"";
+  if(t==="wheel") base.class=ui.wheelClass||S.classes[0]||"";
+  if(t==="banks"&&ui.bankChapter) base.chapter=ui.bankChapter;
+  if(t==="reports"){ base.kind=ui.reportKind; base.class=ui.reportClass||""; }
+  return base;
 }
+const sectionKey=(t,params)=>t+"|"+JSON.stringify(params||sectionParams(t));
+function applySection(out){
+  for(const k of ["students","grades","assignments","tests","behavior","banks","participation","bankMeta","recentBehavior"])
+    if(Array.isArray(out[k])) S[k]=out[k];
+  if(out.classes?.length) S.classes=out.classes;
+  if(out.counts) S.counts={...(S.counts||{}),...out.counts};
+  if(out.bankTotal!==undefined) S.bankTotal=out.bankTotal;
+  if(out.violationCounts) S.violationCounts=out.violationCounts;
+}
+// يجلب صفحات القسم الأساسية تباعًا (200/صفحة) — بيانات هذا القسم فقط
+async function fetchSectionPayload(t,params){
+  params=params||sectionParams(t);
+  let offset=0, merged=null;
+  for(let guard=0;guard<50;guard++){
+    const out=await act("section",{...params,offset,limit:200});
+    if(!out.ok) return out;
+    if(!merged) merged=out;
+    else if(out.page?.key) merged[out.page.key]=[...(merged[out.page.key]||[]),...(out[out.page.key]||[])];
+    if(!out.page?.hasMore) break;
+    offset+=out.page.limit;
+  }
+  return merged;
+}
+async function goTab(t,force=false){
+  tab=t;
+  const params=sectionParams(t), key=sectionKey(t,params);
+  if(!force && sectionCache.has(key)){ applySection(sectionCache.get(key)); render(); return; }
+  renderNav();
+  $("app").innerHTML=`<div class="card">جارٍ تحميل ${esc((TABS.find(x=>x[0]===t)||[])[1]||"الصفحة")}…</div>`;
+  const out=await fetchSectionPayload(t,params);
+  if(tab!==t) return; // المستخدم بدّل التبويب أثناء التحميل
+  if(out.ok){ sectionCache.set(key,out); applySection(out); render(); }
+  else $("app").innerHTML=`<div class="card"><p class="banner">تعذر تحميل الصفحة${out.error?": "+esc(out.error):""}</p><button class="primary" onclick="goTab('${t}',true)">إعادة المحاولة</button></div>`;
+}
+// بعد أي حفظ: إبطال الكاش وإعادة تحميل الصفحة الحالية فقط
+async function refresh(){ sectionCache.clear(); await goTab(tab,true); }
 
 /* ---------- الدخول وإنشاء كلمة السر ---------- */
 function showLogin(msg="",setupNeeded=false,setupCodeRequired=false){
@@ -315,14 +395,16 @@ async function doSetup(){
   if (pw.length<6) return toast("كلمة السر 6 أحرف على الأقل");
   if (pw!==pw2) return toast("كلمتا السر غير متطابقتين");
   const out=await act("setupPassword",{password:pw,setupCode:$("setupCode")?.value||""});
-  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); toast("أهلًا أستاذة زينب 🌿"); await refresh(); }
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); toast("أهلًا أستاذة زينب 🌿"); if(out.home){ sectionCache.set(sectionKey("home",{section:"home"}),out.home); applySection(out.home); tab="home"; render(); } else await goTab("home",true); }
 }
 async function doLogin(){
   const out=await act("login",{password:$("pw").value});
-  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token); await refresh(); }
+  if (out.ok){ token=out.token||"local"; sessionStorage.setItem("zainab_token",token); localStorage.setItem("zainab_token_ls",token);
+    if(out.home){ sectionCache.set(sectionKey("home",{section:"home"}),out.home); applySection(out.home); tab="home"; render(); }
+    else await goTab("home",true); }
   else if (out.setupNeeded) showLogin("",true,false);
 }
-async function doLogout(){ await act("logout"); token=""; sessionStorage.removeItem("zainab_token"); localStorage.removeItem("zainab_token_ls"); boot(); }
+async function doLogout(){ await act("logout"); sectionCache.clear(); token=""; sessionStorage.removeItem("zainab_token"); localStorage.removeItem("zainab_token_ls"); boot(); }
 async function useLocal(){ mode="local"; const st=await localAction("status"); showLogin("",st.setupNeeded,false); }
 async function boot(){
   $("app").innerHTML=`<div class="card">جارٍ الاتصال بالخادم الخاص…</div>`;
@@ -331,7 +413,7 @@ async function boot(){
     if (!st.ok || st.app!=="zainab-science" || !st.version) throw new Error("old");
     mode="server";
     if (st.setupNeeded) return showLogin("",true,st.setupCodeRequired);
-    if (token){ const out=await api("bootstrap"); if(out.ok){ setState(out); return render(); } }
+    if (token){ const out=await api("section",{section:"home"}); if(out.ok){ sectionCache.set(sectionKey("home",{section:"home"}),out); applySection(out); tab="home"; return render(); } }
     showLogin();
   }catch(e){
     mode="local";
@@ -352,30 +434,34 @@ function gradeOf(id){ return S.grades.find(g=>String(g.studentId)===String(id))|
 function gradeTotal(g){ return (+g.tests||0)+(+g.assignments||0)+(+g.participation||0)+(+g.tasks||0); }
 function gradeLabel(t){ return t>=90?"ممتاز":t>=80?"جيد جدًا":t>=70?"جيد":t>=60?"مقبول":"يحتاج متابعة"; }
 function behBadge(t){ return `<span class="badge ${t==="إيجابي"?"b-pos":t==="مخالفة"?"b-vio":"b-neg"}">${esc(t)}</span>`; }
-function render(){
-  $("nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")
+function renderNav(){
+  $("nav").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')">${t[1]}</button>`).join("")
     +`<button class="ghost" onclick="doLogout()">خروج</button>`;
+}
+function render(){
+  renderNav();
   const views={home:vHome,girls:vGirls,banks:vBanks,wheel:vWheel,behavior:vBehavior,grades:vGrades,assign:vAssign,tests:vTests,prep:vPrep,reports:vReports,noor:vNoor,settings:vSettings};
   $("app").innerHTML=(mode==="local"?`<div class="banner noprint">وضع محلي مؤقت على هذا الجهاز — بعد تحديث الخادم ارفعي البيانات من «الإعدادات».</div>`:"")+(views[tab]||vHome)();
   if(tab==="wheel") drawWheel();
 }
 function vHome(){
-  const pos=S.behavior.filter(b=>b.type==="إيجابي").length, vio=S.behavior.filter(b=>b.type==="مخالفة").length;
-  const recent=[...S.behavior].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+  const c=S.counts||{};
+  const pos=c.positive||0, vio=c.violations||0;
+  const recent=S.recentBehavior||[];
   return `<div class="grid">
-    <div class="card"><div class="big">${S.students.length}</div>طالبة<button class="small" onclick="tab='girls';render()">إدارة البنات</button></div>
-    <div class="card"><div class="big">${S.classes.length}</div>فصول</div>
+    <div class="card"><div class="big">${c.students||0}</div>طالبة<button class="small" onclick="goTab('girls')">إدارة البنات</button></div>
+    <div class="card"><div class="big">${c.classes||S.classes.length}</div>فصول</div>
     <div class="card"><div class="big">${pos}</div>سلوك إيجابي ⭐</div>
     <div class="card"><div class="big">${vio}</div>مخالفة مسجلة</div>
-    <div class="card"><div class="big">${S.assignments.length}</div>واجبات</div>
-    <div class="card"><div class="big">${S.tests.length}</div>اختبارات وتقويمات</div>
-    <div class="card"><div class="big">${S.banks.length}</div>سؤال في البنوك<button class="small" onclick="tab='banks';render()">بنوك الأسئلة</button></div>
-    <div class="card"><div class="big">${S.participation.length}</div>مشاركة مسجلة 🎡<button class="small" onclick="tab='wheel';render()">العجلة والمشاركة</button></div></div>
+    <div class="card"><div class="big">${c.assignments||0}</div>واجبات</div>
+    <div class="card"><div class="big">${c.tests||0}</div>اختبارات وتقويمات</div>
+    <div class="card"><div class="big">${c.banks||0}</div>سؤال في البنوك<button class="small" onclick="goTab('banks')">بنوك الأسئلة</button></div>
+    <div class="card"><div class="big">${c.participation||0}</div>مشاركة مسجلة 🎡<button class="small" onclick="goTab('wheel')">العجلة والمشاركة</button></div></div>
   <div class="card"><h2>أهلًا أستاذة زينب الأحمدي 🌿</h2>
     <p>كل شغلك مع البنات في مكان واحد: أضيفي البنات من «البنات» أو استوردي أسماءهن من Excel، وسجّلي السلوك الإيجابي والسلبي والمخالفات من «السلوك والمخالفات»، وارصدي الدرجات واطبعي التقارير.</p>
-    <div class="row"><button class="primary" onclick="tab='girls';render()">👧 إضافة بنات</button>
-    <button onclick="tab='behavior';render()">⭐ تسجيل سلوك أو مخالفة</button>
-    <button onclick="tab='grades';render()">📊 رصد الدرجات</button></div></div>
+    <div class="row"><button class="primary" onclick="goTab('girls')">👧 إضافة بنات</button>
+    <button onclick="goTab('behavior')">⭐ تسجيل سلوك أو مخالفة</button>
+    <button onclick="goTab('grades')">📊 رصد الدرجات</button></div></div>
   <div class="card"><h3>آخر سجلات السلوك والمخالفات</h3>
     ${recent.length?`<table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th></tr>
     ${recent.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td><td>${esc(b.category)}</td></tr>`).join("")}</table>`
@@ -385,7 +471,7 @@ function vHome(){
 function vGirls(){
   const list=studentsOf(ui.girlClass).filter(s=>s.name.includes(ui.girlSearch));
   const editing=S.students.find(s=>s.id===ui.editStudentId);
-  return `<div class="card"><h2>👧 إدارة البنات (${S.students.length} طالبة)</h2>
+  return `<div class="card"><h2>👧 إدارة البنات (${S.counts?.students??S.students.length} طالبة)</h2>
   <h3>${editing?"تعديل طالبة":"إضافة طالبة"}</h3>
   <div class="row">
     <label>اسم الطالبة<input id="gName" value="${esc(editing?.name||"")}" placeholder="الاسم رباعي"></label>
@@ -441,7 +527,7 @@ async function importGirls(){
 }
 function downloadGirlsTemplate(){ downloadCSV("قالب-أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],["مثال: اسم الطالبة",S.classes[0],""]]); }
 function exportGirls(){ downloadCSV("أسماء-البنات.csv",[["الاسم","الفصل","ملاحظات"],...studentsOf(ui.girlClass).map(s=>[s.name,s.class,s.notes||""])]); toast("تم تصدير الأسماء"); }
-function quickBehavior(id){ ui.behStudentId=id; const s=S.students.find(x=>x.id===id); ui.behClass=s?.class||""; tab="behavior"; render(); window.scrollTo(0,0); }
+function quickBehavior(id){ ui.behStudentId=id; const s=S.students.find(x=>x.id===id); ui.behClass=s?.class||""; goTab("behavior").then(()=>window.scrollTo(0,0)); }
 
 /* ----- السلوك والمخالفات ----- */
 function vBehavior(){
@@ -449,11 +535,11 @@ function vBehavior(){
   const list=[...S.behavior].filter(b=>(!ui.behClass||b.class===ui.behClass)&&(!ui.behType||b.type===ui.behType)
     &&(!ui.behSearch||String(b.studentName).includes(ui.behSearch)))
     .sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
-  const counts={}; S.behavior.forEach(b=>{ if(b.type==="مخالفة") counts[b.studentName]=(counts[b.studentName]||0)+1; });
+  const counts=S.violationCounts||{}; if(!S.violationCounts) S.behavior.forEach(b=>{ if(b.type==="مخالفة") counts[b.studentName]=(counts[b.studentName]||0)+1; });
   const repeat=Object.entries(counts).filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]);
   return `<div class="card"><h2>⭐ تسجيل سلوك أو مخالفة</h2>
   ${S.students.length?`<div class="row">
-    <label>الفصل<select onchange="ui.behClass=this.value;ui.behStudentId='';render()">${classOptions(ui.behClass,"كل الفصول")}</select></label>
+    <label>الفصل<select onchange="ui.behClass=this.value;ui.behStudentId='';goTab('behavior')">${classOptions(ui.behClass,"كل الفصول")}</select></label>
     <label>الطالبة<select id="bStudent"><option value="">اختاري الطالبة…</option>
       ${pool.map(s=>`<option value="${s.id}" ${s.id===ui.behStudentId?"selected":""}>${esc(s.name)} — ${esc(s.class)}</option>`).join("")}</select></label></div>
   <div class="row" style="margin:8px 0">
@@ -466,7 +552,7 @@ function vBehavior(){
     <label>ملاحظة<input id="bNote" placeholder="اختياري"></label>
     <button class="primary" onclick="recordBehavior()">💾 تسجيل</button>
   </div>`:`<p class="banner">أضيفي البنات أولًا من تبويب «البنات» عشان تسجلي لهن سلوكًا ومخالفات.</p>
-    <button class="primary" onclick="tab='girls';render()">👧 الذهاب لإضافة البنات</button>`}
+    <button class="primary" onclick="goTab('girls')">👧 الذهاب لإضافة البنات</button>`}
   </div>
   ${repeat.length?`<div class="card"><h3>⚠️ طالبات تكررت مخالفاتهن (3 فأكثر) — يحتجن متابعة</h3>
     ${repeat.map(([n,c])=>`<p>${esc(n)}: ${c} مخالفات</p>`).join("")}</div>`:""}
@@ -476,7 +562,7 @@ function vBehavior(){
       ${["إيجابي","سلبي","مخالفة"].map(t=>`<option ${ui.behType===t?"selected":""}>${t}</option>`).join("")}</select></label>
     <label>بحث بطالبة<input value="${esc(ui.behSearch)}" oninput="ui.behSearch=this.value;render()" placeholder="جزء من الاسم"></label>
     <button class="ghost" onclick="exportBehavior()">تصدير السجل CSV</button>
-    <button class="ghost" onclick="tab='reports';ui.reportKind='behavior';render()">تقرير للطباعة</button></div>
+    <button class="ghost" onclick="ui.reportKind='behavior';ui.reportClass=ui.behClass||'';goTab('reports')">تقرير للطباعة</button></div>
   ${list.length?`<table><tr><th>التاريخ</th><th>الطالبة</th><th>الفصل</th><th>النوع</th><th>البند</th><th>نقاط</th><th>ملاحظة</th><th></th></tr>
   ${list.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.studentName)}</td><td>${esc(b.class)}</td><td>${behBadge(b.type)}</td>
   <td>${esc(b.category)}</td><td>${esc(b.points)}</td><td>${esc(b.note||"")}</td>
@@ -490,9 +576,11 @@ async function recordBehavior(){
 }
 function deleteBehavior(id){ confirmBox("حذف سجل","حذف سجل السلوك/المخالفة ده؟","حذف",async()=>{
   const out=await act("deleteBehavior",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
-function exportBehavior(){
+async function exportBehavior(){
+  const out=await fetchSectionPayload("reports",{section:"reports",kind:"behavior",class:""});
+  const list=out.ok?out.behavior:S.behavior;
   downloadCSV("سجل-السلوك-والمخالفات.csv",[["التاريخ","الطالبة","الفصل","النوع","البند","النقاط","ملاحظة"],
-    ...S.behavior.map(b=>[b.date,b.studentName,b.class,b.type,b.category,b.points,b.note||""])]);
+    ...list.map(b=>[b.date,b.studentName,b.class,b.type,b.category,b.points,b.note||""])]);
   toast("تم تصدير السجل");
 }
 
@@ -502,10 +590,10 @@ function vGrades(){
   const cls=ui.gradeClass||S.classes[0]; ui.gradeClass=cls;
   const list=studentsOf(cls);
   return `<div class="card"><h2>📊 رصد الدرجات</h2>
-  <div class="row"><label>الفصل<select onchange="ui.gradeClass=this.value;render()">${classOptions(cls)}</select></label>
+  <div class="row"><label>الفصل<select onchange="ui.gradeClass=this.value;goTab('grades')">${classOptions(cls)}</select></label>
   <button class="primary" onclick="saveGrades()">💾 حفظ درجات الفصل</button>
   <button class="ghost" onclick="exportGrades()">تصدير CSV</button>
-  <button class="ghost" onclick="tab='reports';ui.reportKind='grades';ui.reportClass='${esc(cls)}';render()">كشف للطباعة</button></div>
+  <button class="ghost" onclick=\"ui.reportKind='grades';ui.reportClass='${esc(cls)}';goTab('reports')\">كشف للطباعة</button></div>
   ${list.length?`<table><tr><th>الطالبة</th><th>اختبارات</th><th>واجبات</th><th>مشاركة</th><th>مهام</th><th>المجموع</th><th>التقدير</th></tr>
   ${list.map(s=>{const g=gradeOf(s.id);const t=gradeTotal(g);return `<tr data-sid="${s.id}"><td>${esc(s.name)}</td>
     ${["tests","assignments","participation","tasks"].map(f=>`<td><input type="number" min="0" data-f="${f}" value="${esc(g[f]??"")}" oninput="recalcRow(this)"></td>`).join("")}
@@ -525,9 +613,12 @@ async function saveGrades(){
   const out=await act("saveGrades",{grades});
   if(out.ok){ toast(`تم حفظ درجات ${grades.length} طالبة ✅`); await refresh(); }
 }
-function exportGrades(){
+async function exportGrades(){
+  const out=await fetchSectionPayload("reports",{section:"reports",kind:"grades",class:""});
+  const students=out.ok?out.students:S.students, grades=out.ok?out.grades:S.grades;
+  const gOf=id=>grades.find(g=>String(g.studentId)===String(id))||{};
   downloadCSV("درجات-البنات.csv",[["الطالبة","الفصل","اختبارات","واجبات","مشاركة","مهام","المجموع","التقدير"],
-    ...S.students.map(s=>{const g=gradeOf(s.id);const t=gradeTotal(g);
+    ...students.map(s=>{const g=gOf(s.id);const t=gradeTotal(g);
       return [s.name,s.class,g.tests??"",g.assignments??"",g.participation??"",g.tasks??"",t,t?gradeLabel(t):""];})]);
   toast("تم تصدير الدرجات");
 }
@@ -552,18 +643,18 @@ function deleteAssignment(id){ confirmBox("حذف واجب","حذف الواجب
   const out=await act("deleteAssignment",{id}); if(out.ok){ toast("تم الحذف"); await refresh(); } }); }
 function vTests(){
   return `<div class="card"><h2>🎲 توليد اختبار من بنوك الأسئلة</h2>
-  ${S.banks.length?`<div class="row">
+  ${S.bankTotal?`<div class="row">
     <label>عنوان الاختبار<input id="genTitle" placeholder="مثال: تقويم الفصل السابع"></label>
-    <label>البنك<select id="genBank"><option value="">كل البنوك (${S.banks.length} سؤال)</option>
-      ${bankChapters().map(c=>`<option value="ch:${esc(c)}">${esc(c)} (${S.banks.filter(q=>q.chapter===c).length})</option>`).join("")}
-      ${bankNames().map(b=>`<option value="bk:${esc(b)}">${esc(b)} (${S.banks.filter(q=>q.bank===b).length})</option>`).join("")}</select></label>
+    <label>البنك<select id="genBank"><option value="">كل البنوك (${S.bankTotal} سؤال)</option>
+      ${bankChapters().map(c=>`<option value="ch:${esc(c)}">${esc(c)} (${bankCount("chapter",c)})</option>`).join("")}
+      ${bankNames().map(b=>`<option value="bk:${esc(b)}">${esc(b)} (${bankCount("bank",b)})</option>`).join("")}</select></label>
     <label>عدد الأسئلة<input id="genCount" type="number" min="1" max="100" value="10"></label>
     <label>الفصل<select id="genClass"><option value="">كل الفصول</option>${classOptions("")}</select></label>
     <label>التاريخ<input id="genDate" type="date" value="${today()}"></label>
     <button class="primary" onclick="generateTest()">🎲 توليد الاختبار عشوائيًا</button></div>
   <p class="muted">الأسئلة تُختار عشوائيًا دون تكرار داخل الاختبار، وتقدري تطبعيه بنسخة طالبة أو نسخة معلمة بالإجابات.</p>`
   :`<p class="banner">استوردي بنوك التحضير أولًا من تبويب «بنوك الأسئلة» (130 سؤالًا) وبعدها ولّدي اختبارات منها.</p>
-    <button class="primary" onclick="tab='banks';render()">🗂️ الذهاب لبنوك الأسئلة</button>`}
+    <button class="primary" onclick="goTab('banks')">🗂️ الذهاب لبنوك الأسئلة</button>`}
   </div>
   <div class="card"><h2>📝 الاختبارات والتقويمات</h2><div class="row">
     <label>عنوان الاختبار<input id="tTitle" placeholder="مثال: تقويم الوحدة الأولى"></label>
@@ -574,7 +665,7 @@ function vTests(){
     <button class="primary" onclick="saveTest()">➕ إضافة اختبار</button></div>
   ${S.tests.length?`<table><tr><th>الاختبار</th><th>الفصل</th><th>التاريخ</th><th>الأسئلة</th><th>ملاحظات</th><th></th></tr>
   ${S.tests.map(t=>`<tr><td>${esc(t.title)}${t.bank?`<br><span class="muted">${esc(t.bank)}</span>`:""}</td><td>${esc(t.class||"كل الفصول")}</td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td><td>${esc(t.notes||"")}</td>
-  <td>${(t.snapshot&&t.snapshot.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',false)">عرض/طباعة</button>
+  <td>${(t.hasSnapshot||t.snapshot?.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',false)">عرض/طباعة</button>
   <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>`:""}
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا اختبارات بعد.</p>`}</div>`;
@@ -584,10 +675,14 @@ async function generateTest(){
   const out=await act("generateTest",{title:$("genTitle").value||"اختبار مولّد من بنك الأسئلة",
     bank:sel.startsWith("bk:")?sel.slice(3):"",chapter:sel.startsWith("ch:")?sel.slice(3):"",
     count:+$("genCount").value||10,class:$("genClass").value,date:$("genDate").value});
-  if(out.ok){ toast(`تم توليد اختبار ${out.test.questions} سؤالًا ✅`); await refresh(); viewGeneratedTest(out.test.id,false); }
+  if(out.ok){ toast(`تم توليد اختبار ${out.test.questions} سؤالًا ✅`); const snap=out.test.snapshot;
+    await refresh(); const t=S.tests.find(x=>String(x.id)===String(out.test.id)); if(t){ t.snapshot=snap; t.hasSnapshot=true; }
+    viewGeneratedTest(out.test.id,false); }
 }
-function viewGeneratedTest(id,withKey){
-  const t=S.tests.find(x=>String(x.id)===String(id));
+async function viewGeneratedTest(id,withKey){
+  let t=S.tests.find(x=>String(x.id)===String(id));
+  if(t&&!t.snapshot?.length&&t.hasSnapshot){ const out=await act("testDetail",{id});
+    if(out.ok){ t.snapshot=out.test.snapshot; } }
   if(!t||!t.snapshot?.length) return toast("لا أسئلة محفوظة لهذا الاختبار");
   modal(`<div style="max-height:75vh;overflow:auto;text-align:right">
   <h3>${esc(t.title)} ${withKey?"— نسخة المعلمة بالإجابات":"— نسخة الطالبة"}</h3>
@@ -626,19 +721,21 @@ function vPrep(){
 }
 
 /* ----- بنوك الأسئلة من تقويم التحضير ----- */
-function bankNames(){ return [...new Set(S.banks.map(q=>q.bank))]; }
-function bankChapters(){ return [...new Set(S.banks.map(q=>q.chapter).filter(Boolean))]; }
+function bankNames(){ return [...new Set([...S.bankMeta.map(m=>m.bank),...S.banks.map(q=>q.bank)])]; }
+function bankChapters(){ return [...new Set([...S.bankMeta.map(m=>m.chapter),...S.banks.map(q=>q.chapter)].filter(Boolean))]; }
+function bankCount(field,val){ return S.bankMeta.filter(m=>m[field]===val).reduce((a,m)=>a+m.count,0)
+  || S.banks.filter(q=>q[field]===val).length; }
 function vBanks(){
   const list=S.banks.filter(q=>(!ui.bankChapter||q.chapter===ui.bankChapter)&&(!ui.bankSearch||q.question.includes(ui.bankSearch)));
   const groups={}; list.forEach(q=>{(groups[q.bank]=groups[q.bank]||[]).push(q);});
-  return `<div class="card"><h2>🗂️ بنوك الأسئلة (${S.banks.length} سؤال)</h2>
+  return `<div class="card"><h2>🗂️ بنوك الأسئلة (${S.bankTotal||S.banks.length} سؤال)</h2>
   <p>الأسئلة مستخرجة من أقسام «التقويم الختامي» في تحضير الدروس: 13 درسًا × 10 أسئلة اختيار من متعدد بإجاباتها وتعليلها. ولّدي منها اختبارات من تبويب «الاختبارات».</p>
   <div class="row"><button class="primary" onclick="importPrepBanks()">⬇️ استيراد بنوك التحضير (130 سؤالًا)</button>
-  <button onclick="tab='tests';render()">📝 توليد اختبار من البنوك</button>
-  <label>الفصل<select onchange="ui.bankChapter=this.value;render()"><option value="">كل الفصول</option>
+  <button onclick="goTab('tests')">📝 توليد اختبار من البنوك</button>
+  <label>الفصل<select onchange="ui.bankChapter=this.value;goTab('banks')"><option value="">كل الفصول</option>
     ${bankChapters().map(c=>`<option ${ui.bankChapter===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
   <label>بحث في السؤال<input value="${esc(ui.bankSearch)}" oninput="ui.bankSearch=this.value;render()" placeholder="جزء من السؤال"></label></div>
-  ${S.banks.length?"":`<p class="banner">لسه البنوك فاضية: اضغطي «استيراد بنوك التحضير» مرة واحدة وهتتملى بـ130 سؤالًا مرتبة بالفصول والدروس.</p>`}
+  ${(S.bankTotal||S.banks.length)?"":`<p class="banner">لسه البنوك فاضية: اضغطي «استيراد بنوك التحضير» مرة واحدة وهتتملى بـ130 سؤالًا مرتبة بالفصول والدروس.</p>`}
   </div>
   <div class="card"><h3>إضافة سؤال يدويًا</h3><div class="row">
     <label>البنك<input id="bkName" placeholder="مثال: الفصل 7 — مراجعة" list="bankList"><datalist id="bankList">${bankNames().map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label>
@@ -745,7 +842,7 @@ function vWheel(){
     .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,15);
   return `<div class="card"><h2>🎡 العجلة الدوارة — أسماء البنات من قاعدة المنصة</h2>
   <div class="row">
-    <label>الفصل<select onchange="ui.wheelClass=this.value;wheelState.winner=null;render()">${classOptions(cls)}</select></label>
+    <label>الفصل<select onchange="ui.wheelClass=this.value;wheelState.winner=null;goTab('wheel')">${classOptions(cls)}</select></label>
     <label>الدرس<input id="wheelLesson" value="${esc(ui.wheelLesson)}" oninput="ui.wheelLesson=this.value" placeholder="مثال: اتحاد الذرات"></label>
     <label style="flex-direction:row;align-items:center"><input type="checkbox" id="wheelNoRep" checked onchange="drawWheel()"> دون تكرار حتى تختار الكل</label>
     <button class="ghost" onclick="resetWheel()">إعادة كل البنات للعجلة</button></div>
@@ -765,7 +862,7 @@ function vWheel(){
   <div class="row"><label>سقف درجة المشاركة عند الترحيل<input id="partCap" type="number" value="10" min="1"></label>
   <button class="primary" onclick="syncParticipation()">ترحيل نقاط المشاركة إلى رصد الدرجات</button>
   <button class="ghost" onclick="exportParticipation()">تصدير CSV</button>
-  <button class="ghost" onclick="tab='reports';ui.reportKind='participation';ui.reportClass='${esc(cls)}';render()">تقرير للطباعة</button></div>
+  <button class="ghost" onclick=\"ui.reportKind='participation';ui.reportClass='${esc(cls)}';goTab('reports')\">تقرير للطباعة</button></div>
   ${rows.length?`<table><tr><th>الطالبة</th><th>مرات الاختيار</th><th>إجابات صحيحة</th><th>نقاط المشاركة</th><th>درجة المشاركة المرصودة</th></tr>
   ${rows.map(r=>`<tr><td>${esc(r.s.name)}</td><td>${r.picks}</td><td>${r.correct}</td><td><b>${r.points}</b></td><td>${esc(gradeOf(r.s.id).participation??"")}</td></tr>`).join("")}</table>`
   :`<p class="muted">لا طالبات في هذا الفصل بعد.</p>`}
@@ -816,10 +913,10 @@ function vReports(){
   }
   return `<div class="card"><h2 class="noprint">🖨️ التقارير</h2>
   <div class="row noprint">
-    <label>نوع التقرير<select onchange="ui.reportKind=this.value;render()">
+    <label>نوع التقرير<select onchange="ui.reportKind=this.value;goTab('reports')">
       ${[["grades","كشف درجات"],["participation","جدول درجات المشاركة"],["behavior","سجل السلوك والمخالفات"],["violations","المخالفات فقط"],["summary","ملخص طالبة: درجات وسلوك"]]
         .map(([v,l])=>`<option value="${v}" ${kind===v?"selected":""}>${l}</option>`).join("")}</select></label>
-    <label>الفصل<select onchange="ui.reportClass=this.value;render()">${classOptions(cls,"كل الفصول")}</select></label>
+    <label>الفصل<select onchange="ui.reportClass=this.value;goTab('reports')">${classOptions(cls,"كل الفصول")}</select></label>
     <button class="primary" onclick="window.print()">🖨️ طباعة التقرير</button>
     <button class="ghost" onclick="exportGrades()">تصدير الدرجات CSV</button>
     <button class="ghost" onclick="exportBehavior()">تصدير السلوك CSV</button></div>
@@ -845,7 +942,7 @@ async function importNoor(){
     if(out.ok){
       $("noorResult").innerHTML=`<div class="banner">تم استيراد درجات ${out.imported} طالبة ✅
       ${out.unmatched?.length?`<br>لم تتطابق ${out.unmatched.length}: ${out.unmatched.map(esc).join("، ")}<br>تأكدي أن أسماءهن مضافة في تبويب «البنات» بنفس الكتابة.`:""}</div>`;
-      const keep=$("noorResult").innerHTML; await refresh(); tab="noor"; render(); $("noorResult").innerHTML=keep;
+      sectionCache.clear();
     }
   }catch(e){ toast(e.message||"تعذر قراءة الملف"); }
 }

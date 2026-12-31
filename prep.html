@@ -1291,8 +1291,17 @@ async function platformCall(action,data){
  }catch(e){ return null; }
 }
 async function loadPlatformGirls(){
- const out=await platformCall('bootstrap');
- if(!out||!out.ok||!out.students||!out.students.length) return false;
+ // تحميل كسول: أسماء البنات فقط (قسم girls) بصفحات، لا كل بيانات المنصة
+ let students=[],offset=0,out=null;
+ for(let guard=0;guard<50;guard++){
+  out=await platformCall('section',{section:'girls',offset,limit:200});
+  if(!out||!out.ok) return false;
+  students=students.concat(out.students||[]);
+  if(!out.page||!out.page.hasMore) break;
+  offset+=out.page.limit;
+ }
+ out={ok:true,students};
+ if(!out.students.length) return false;
  const byClass={};
  out.students.forEach(s=>{ (byClass[s.class]=byClass[s.class]||[]).push(s);
   platformIds[s.name+'|'+s.class]=s.id; });
