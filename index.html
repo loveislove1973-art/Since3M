@@ -346,6 +346,7 @@ async function localAction(action,data={}){
         status:data.status||"draft",duration:+data.duration||0,showResult:data.showResult!==false,questions:chosen.length,
         snapshot:chosen.map(q=>({question:q.question,options:q.options,answer:q.answer,why:q.why,bank:q.bank}))};
       db.assignments.push(a); save(); return {ok:true,assignment:a}; }
+    case "importNafisG9": return {ok:false,error:"استيراد اختبارات نافس من الخادم فقط عشان مفاتيح الإجابة ما تكونش على الجهاز — ادخلي دخول الخادم مش المحلي"};
     case "generateNafs": return await localAction("generateTest",{title:data.title||"نافس علوم — ثالث متوسط",
       count:data.count||20,class:"",date:data.date||today(),duration:+data.duration||30,
       status:data.status||"draft",kind:"nafs",showResult:data.showResult,notes:"تدريب نافس علوم ثالث متوسط"});
@@ -420,7 +421,14 @@ function localSection(db,data={}){
 }
 
 function localStudentId(data){ return String(data._sid||token||"").replace("local-student:",""); }
-function pubQ(snap){ return (snap||[]).map(q=>({question:q.question,options:q.options})); }
+function pubQ(snap){ return (snap||[]).map(q=>({question:q.question,options:q.options,img:q.img||undefined})); }
+let nafsImgPromise=null;
+function ensureNafsImg(questions){ if(!(questions||[]).some(q=>q.img)||window.NAFS_G9_IMG) return Promise.resolve();
+  if(!nafsImgPromise) nafsImgPromise=new Promise(res=>{ const sc=document.createElement("script");
+    sc.src="nafs-g9-img.js"; sc.onload=()=>res(); sc.onerror=()=>res(); document.head.appendChild(sc); });
+  return nafsImgPromise; }
+function qImgHtml(q){ return q.img&&window.NAFS_G9_IMG&&window.NAFS_G9_IMG[q.img]
+  ?`<div><img src="${window.NAFS_G9_IMG[q.img]}" alt="صورة السؤال" style="max-width:100%;max-height:320px;border-radius:8px"></div>`:""; }
 function localStudentSection(db,sid,sec){
   const st=db.students.find(x=>x.id===sid&&x.active!==false);
   if(!st) return {ok:false,error:"الطالبة غير موجودة",auth:false};
@@ -722,6 +730,7 @@ async function openSolve(type,id){
   const out=await act("studentItem",{type,id});
   if(!out.ok) return;
   if(out.item.done) return toast("سلّمتِ ده من قبل ✅");
+  await ensureNafsImg(out.item.questions);
   solveState={item:out.item,answers:{},started:Date.now(),left:(out.item.duration||0)*60};
   tab="solve"; renderNav(); render();
   clearInterval(solveTimer);
@@ -741,7 +750,7 @@ function vSolve(){
   ${it.duration?`· ⏱ الوقت المتبقي: <b id="solveClock">${fmtClock(solveState.left)}</b>`:""}</p>
   ${it.notes?`<p class="banner">${esc(it.notes)}</p>`:""}
   <p><b>أجبتِ عن <span id="answeredCount">${answered}</span> من ${it.questions.length} سؤال</b></p>
-  ${it.questions.map((q,i)=>`<div class="card"><p><b>${i+1}. ${esc(q.question)}</b></p>
+  ${it.questions.map((q,i)=>`<div class="card"><p><b>${i+1}. ${esc(q.question)}</b></p>${qImgHtml(q)}
     ${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"
       ${solveState.answers[i]===j?"checked":""} onchange="solveState.answers[${i}]=${j};document.getElementById('answeredCount').textContent=Object.keys(solveState.answers).length">
       <span>${"أبجد"[j]}. ${esc(o)}</span></label>`).join("")}</div>`).join("")}
@@ -1273,6 +1282,7 @@ async function viewGeneratedTest(id,withKey){
   if(t&&!t.snapshot?.length){ const out=await act("testDetail",{id});
     if(out.ok&&out.test){ t={...t,...out.test}; const i=S.tests.findIndex(x=>String(x.id)===String(id)); if(i>=0)S.tests[i]=t; } }
   if(!t) return toast("الاختبار غير موجود");
+  await ensureNafsImg(t.snapshot);
   if(!t.snapshot?.length){ modal(`<div><h3>👁 معاينة الاختبار: ${esc(t.title)}</h3>
     <p class="muted">${esc(t.class||"كل الفصول")} · ${esc(t.date||"")} · ${esc(t.questions||0)} سؤال · ${statusBadge(t.status)}</p>
     ${t.notes?`<p class="banner">${esc(t.notes)}</p>`:""}
@@ -1281,7 +1291,7 @@ async function viewGeneratedTest(id,withKey){
   modal(`<div style="max-height:75vh;overflow:auto;text-align:right">
   <h3>${esc(t.title)} ${withKey?"— نسخة المعلمة بالإجابات":"— نسخة الطالبة"}</h3>
   <p class="muted">${esc(t.class||"كل الفصول")} · ${esc(t.date||"")} · ${t.snapshot.length} سؤال · الاسم: ....................</p>
-  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b><br>
+  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b>${qImgHtml(q)}<br>
     ${q.options.map((o,j)=>`<span style="margin:2px" class="badge ${withKey&&j===+q.answer?"b-pos":""}">${"أبجد"[j]}. ${esc(o)}${withKey&&j===+q.answer?" ✓":""}</span>`).join("")}
     ${withKey&&q.why?`<br><span class="muted">${esc(q.why)}</span>`:""}</p>`).join("")}
   <div class="row noprint"><button class="primary" onclick="printGeneratedTest('${t.id}',${withKey})">🖨️ طباعة</button>
@@ -1295,7 +1305,7 @@ function printGeneratedTest(id,withKey){
   <style>body{font-family:Tahoma,Arial;margin:28px;line-height:1.9}h2{text-align:center}.opt{display:inline-block;margin:0 14px}</style></head><body>
   <h2>${esc(t.title)}${withKey?" — بالإجابات":""}</h2>
   <p>الاسم: ........................ &nbsp; الفصل: ${esc(t.class||"........")} &nbsp; التاريخ: ${esc(t.date||"")}</p><hr>
-  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b><br>
+  ${t.snapshot.map((q,i)=>`<p><b>${i+1}. ${esc(q.question)}</b>${qImgHtml(q)}<br>
     ${q.options.map((o,j)=>`<span class="opt">${"أبجد"[j]}. ${esc(o)}${withKey&&j===+q.answer?" ✓":""}</span>`).join("")}</p>`).join("")}
   </body></html>`);
   w.document.close(); w.focus(); w.print();
@@ -1321,6 +1331,9 @@ function vNafs(){
   :`<p class="banner">استوردي بنوك التحضير أولًا من «بنوك الأسئلة» (130 سؤال علوم) وبعدها ولّدي تدريبات نافس.</p>
     <button class="primary" onclick="goTab('banks')">🗂️ الذهاب لبنوك الأسئلة</button>`}
   </div>
+  <div class="card"><h3>🏆 اختبارات نافس علوم ثالث متوسط من منصة نافس</h3>
+  <p>٤ نماذج نافس حقيقية في العلوم (النماذج ٠١ و٠٢ و٠٤ و٠٥)، كل نموذج ٣٠ سؤالًا في ٤٥ دقيقة وبصوره. الاستيراد بيحطها مسودات هنا، تعايني كل نموذج وبعدين تنشريه للبنات من زر «نشر للبنات»، وتصحيحها تلقائي. إعادة الاستيراد ما بتكررش.</p>
+  <button class="primary" onclick="importNafisG9()">⬇️ استيراد اختبارات نافس علوم (٤ نماذج)</button></div>
   <div class="card"><h3>تدريبات نافس المنشورة والمسودات</h3>
   ${S.tests.length?`<table><tr><th>التدريب</th><th>التاريخ</th><th>الأسئلة</th><th>المدة</th><th>سلّمت</th><th>الحالة</th><th>إجراءات</th></tr>
   ${S.tests.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(t.date||"")}</td><td>${esc(t.questions||"")}</td>
@@ -1331,6 +1344,10 @@ function vNafs(){
   <button class="small" onclick="viewItemResults('test','${t.id}')">النتائج</button>
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا تدريبات نافس بعد. ولّدي أول تدريب من فوق.</p>`}</div>`;
+}
+async function importNafisG9(){
+  const out=await act("importNafisG9",{});
+  if(out.ok){ toast(out.message+" ✅"); await refresh(); }
 }
 async function generateNafs(){
   const out=await act("generateNafs",{title:$("nafsTitle").value||"نافس علوم — ثالث متوسط",
