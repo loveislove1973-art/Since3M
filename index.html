@@ -542,6 +542,10 @@ async function goTab(t,force=false){
 async function refresh(){ sectionCache.clear(); await goTab(tab,true); }
 
 /* ---------- الدخول وإنشاء كلمة السر ---------- */
+// ملحوظة مهمة: لا تكتبي role='student' داخل onclick مباشرة؛ المتصفح يفسّرها
+// خاصية ARIA للزر نفسه (element.role) فلا تتغير role العامة ولا تفتح شاشة الطالبة.
+function showStudentLogin(){ role="student"; try{localStorage.setItem("zainab_role","student");}catch(e){} showLogin(); const u=$("stuUser"); if(u) u.focus(); }
+function showTeacherLogin(){ role="teacher"; try{localStorage.setItem("zainab_role","teacher");}catch(e){} showLogin(); const p=$("pw"); if(p) p.focus(); }
 function showLogin(msg="",setupNeeded=false,setupCodeRequired=false){
   $("nav").innerHTML="";
   if(role==="student" && !setupNeeded){
@@ -552,7 +556,7 @@ function showLogin(msg="",setupNeeded=false,setupCodeRequired=false){
     <label>اسم المستخدم<input id="stuUser" autocomplete="username" placeholder="مثال: g001"></label>
     <label>الرقم السري<input id="stuPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="6 أرقام"></label>
     <button class="primary" style="width:100%" onclick="doStudentLogin()">دخول الطالبة</button>
-    <p style="text-align:center"><button class="ghost small" onclick="role='teacher';localStorage.setItem('zainab_role','teacher');showLogin()">دخول الأستاذة زينب</button></p>
+    <p style="text-align:center"><button type="button" class="ghost small" onclick="showTeacherLogin()">دخول الأستاذة زينب</button></p>
     ${mode==="local"?`<p class="banner">وضع محلي مؤقت على هذا الجهاز.</p>`:""}
     </div>`;
     $("stuPin").addEventListener("keydown",e=>{ if(e.key==="Enter") doStudentLogin(); });
@@ -566,7 +570,7 @@ function showLogin(msg="",setupNeeded=false,setupCodeRequired=false){
     <label>كلمة السر<input id="pw" type="password" autocomplete="${setupNeeded?"new-password":"current-password"}"></label>
     ${setupNeeded?`<label>تأكيد كلمة السر<input id="pw2" type="password" autocomplete="new-password"></label>`:""}
     <button class="primary" style="width:100%" onclick="${setupNeeded?"doSetup()":"doLogin()"}">${setupNeeded?"إنشاء كلمة السر والدخول":"دخول"}</button>
-    ${!setupNeeded?`<p style="text-align:center"><button class="primary" style="width:100%" onclick="role='student';localStorage.setItem('zainab_role','student');showLogin()">👧 أنا طالبة — دخول الطالبات</button></p>`:""}
+    ${!setupNeeded?`<p style="text-align:center"><button type="button" class="primary" style="width:100%" onclick="showStudentLogin()">👧 أنا طالبة — دخول الطالبات</button></p>`:""}
     ${mode==="server"?`<p class="muted" style="text-align:center"><button class="ghost small" onclick="useLocal()">استخدام محلي مؤقت على هذا الجهاز</button></p>`:""}
     ${mode==="local"?`<p class="banner">وضع محلي مؤقت: البيانات محفوظة على هذا الجهاز فقط حتى تحديث الخادم، وبعدها تقدري ترفعيها من الإعدادات.</p>`:""}
   </div>`;
@@ -775,7 +779,9 @@ async function togglePublish(type,id,status){
   const out=await act("publishItem",{type,id,status:status==="published"?"draft":"published"});
   if(out.ok){ toast(out.status==="published"?"اتنشر للبنات ✅":"اتخفى عن البنات (مسودة)"); await refresh(); }
 }
-async function viewItemResults(type,id,title){
+async function viewItemResults(type,id){
+  // العنوان يُبحث عنه هنا لا يُمرَّر داخل onclick حتى لا تكسره علامة اقتباس في العنوان
+  const title=(type==="assignment"?S.assignments:S.tests).find(x=>String(x.id)===String(id))?.title||"";
   const out=await act("itemResults",{type,id});
   if(!out.ok) return;
   modal(`<div style="max-height:75vh;overflow:auto"><h3>نتائج: ${esc(title)}</h3>
@@ -1066,7 +1072,7 @@ function vAssign(){
   <td>${statusBadge(a.status)}</td>
   <td><button class="small" onclick="previewAssignment('${a.id}')">👁 معاينة</button>
   <button class="small primary" onclick="togglePublish('assignment','${a.id}','${a.status||"draft"}')">${a.status==="published"?"إخفاء":"نشر للبنات"}</button>
-  <button class="small" onclick="viewItemResults('assignment','${a.id}','${esc(a.title)}')">النتائج/التسليمات</button>
+  <button class="small" onclick="viewItemResults('assignment','${a.id}')">النتائج/التسليمات</button>
   <button class="small danger" onclick="deleteAssignment('${a.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا واجبات بعد.</p>`}</div>`;
 }
@@ -1115,7 +1121,7 @@ function vTests(){
   <td>${(t.hasSnapshot||t.snapshot?.length)?`<button class="small" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة/طباعة</button>
   <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>`:""}
   <button class="small primary" onclick="togglePublish('test','${t.id}','${t.status||"draft"}')">${t.status==="published"?"إخفاء":"نشر للبنات"}</button>
-  <button class="small" onclick="viewItemResults('test','${t.id}','${esc(t.title)}')">النتائج</button>
+  <button class="small" onclick="viewItemResults('test','${t.id}')">النتائج</button>
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا اختبارات بعد.</p>`}</div>`;
 }
@@ -1183,7 +1189,7 @@ function vNafs(){
   <td><button class="small" onclick="viewGeneratedTest('${t.id}',false)">👁 معاينة/طباعة</button>
   <button class="small" onclick="viewGeneratedTest('${t.id}',true)">بالإجابات</button>
   <button class="small primary" onclick="togglePublish('test','${t.id}','${t.status||"draft"}')">${t.status==="published"?"إخفاء":"نشر للبنات"}</button>
-  <button class="small" onclick="viewItemResults('test','${t.id}','${esc(t.title)}')">النتائج</button>
+  <button class="small" onclick="viewItemResults('test','${t.id}')">النتائج</button>
   <button class="small danger" onclick="deleteTest('${t.id}')">حذف</button></td></tr>`).join("")}</table>`
   :`<p class="muted">لا تدريبات نافس بعد. ولّدي أول تدريب من فوق.</p>`}</div>`;
 }
